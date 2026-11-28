@@ -1,4 +1,3 @@
-
 # Skill Hub · 我的 Agent 技能清单
 
 [![License](https://img.shields.io/github/license/PowerCui/skill-hub?color=blue)](LICENSE)
@@ -44,6 +43,67 @@ skill-hub/
 └── sources/
     └── subscriptions.yaml       # 外部技能源订阅台账
 ```
+
+### 2.1 按分类浏览
+
+不想翻目录树时，按用途直接定位。完整名单与元数据见 [SKILLS_INDEX.md](SKILLS_INDEX.md)。
+
+| 分类 | 数量 | 代表场景 |
+| --- | --- | --- |
+| 生活服务 | 8 | 旅行规划、游戏福利与战绩、天气、志愿填报、微信读书 |
+| 研究调研 | 4 | 跨平台舆情调研、新闻资讯、思维框架视角 |
+| 效率办公 | 3 | 每日回顾与站会、下载与归档 |
+| 开发工程 | 3 | 地图接入、技能检索 |
+| 数据处理 | 3 | 行情数据、图谱与进阶分析 |
+| 内容创作 | 3 | Markdown 转 HTML、翻页式 PPT |
+| 系统自动化 | 2 | 游戏性能优化、技能安全审查 |
+
+#### 生活服务（8）
+
+- [ai-travel-skill-core](skills/ai-travel-skill-core/SKILL.md) — 旅行规划
+- [free-games-query](skills/free-games-query/SKILL.md) — 免费游戏领取
+- [gaokao-volunteer-advisor](skills/gaokao-volunteer-advisor/SKILL.md) — 高考志愿
+- [rust-evolution-review](skills/rust-evolution-review/SKILL.md) — 失控进化战绩
+- [rust-welfare](skills/rust-welfare/SKILL.md) — 失控进化福利
+- [stardew-profit-planner](skills/stardew-profit-planner/SKILL.md) — 星露谷收益规划
+- [weather-china](skills/weather-china/SKILL.md) — 国内天气
+- [wechat-reader](skills/wechat-reader/SKILL.md) — 微信读书
+
+#### 研究调研（4）
+
+- [elon-musk-perspective](skills/elon-musk-perspective/SKILL.md) — 马斯克视角
+- [feynman-perspective](skills/feynman-perspective/SKILL.md) — 费曼视角
+- [last30days](skills/last30days/SKILL.md) — 近 30 天调研
+- [tencent-news](skills/tencent-news/SKILL.md) — 腾讯新闻
+
+#### 效率办公（3）
+
+- [daily-review](skills/daily-review/SKILL.md) — 每日回顾
+- [daily-standup](skills/daily-standup/SKILL.md) — 每日站会
+- [download-anything](skills/download-anything/SKILL.md) — 通用下载
+
+#### 开发工程（3）
+
+- [amap-jsapi-skill](skills/amap-jsapi-skill/SKILL.md) — 高德地图 JSAPI
+- [baidu-ai-map](skills/baidu-ai-map/SKILL.md) — 百度地图
+- [find-skills](skills/find-skills/SKILL.md) — 技能检索
+
+#### 数据处理（3）
+
+- [ontology](skills/ontology/SKILL.md) — 本体与知识结构
+- [ths-advanced-analysis](skills/ths-advanced-analysis/SKILL.md) — 同花顺进阶分析
+- [westockdata](skills/westockdata/SKILL.md) — 行情数据
+
+#### 内容创作（3）
+
+- [baoyu-markdown-to-html](skills/baoyu-markdown-to-html/SKILL.md) — Markdown 转 HTML
+- [guizang-ppt-skill](skills/guizang-ppt-skill/SKILL.md) — 翻页 PPT
+- [html-ppt](skills/html-ppt/SKILL.md) — HTML 演示文稿
+
+#### 系统自动化（2）
+
+- [game-performance-boost](skills/game-performance-boost/SKILL.md) — 游戏性能优化
+- [skill-vetter](skills/skill-vetter/SKILL.md) — 技能安全审查
 
 ---
 
@@ -118,4 +178,3 @@ Copy-Item -Recurse -Force ".\skills\daily-standup" $dst
 ## License
 
 MIT
-*（内容由AI生成，仅供参考）*
