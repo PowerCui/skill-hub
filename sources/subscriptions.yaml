@@ -9,7 +9,7 @@
 #   dropped   已放弃（记下放弃原因，避免重复踩坑）
 
 version: 1
-updated: "2026-11-28"
+updated: "2026-11-29"
 
 sources:
   - name: anthropics/skills
@@ -22,9 +22,41 @@ sources:
   - name: 本地 Marvis 技能市场
     url: "%APPDATA%\\Tencent\\Marvis\\User\\<openid>\\skills\\market"
     type: local-dir
-    status: watching
+    status: picked
     note: 本机已安装的市场技能，可直接浏览格式与分类，挑有用的改写收编
-    picked: []
+    picked:
+      - amap-jsapi-skill
+      - baidu-ai-map
+      - baoyu-markdown-to-html
+      - daily-review
+      - elon-musk-perspective
+      - feynman-perspective
+      - find-skills
+      - free-games-query
+      - game-performance-boost
+      - guizang-ppt-skill
+      - html-ppt
+      - last30days
+      - ontology
+      - rust-evolution-review
+      - rust-welfare
+      - skill-vetter
+      - stardew-profit-planner
+      - tencent-news
+      - ths-advanced-analysis
+      - weather-china
+      - westockdata
+      - wechat-reader
+      - gaokao-volunteer-advisor
+      - daily-standup
+
+  - name: GitHub神级下载Skill，6大高频场景全打通
+    url: https://b23.tv/llKvph3
+    type: website
+    status: picked
+    note: B 站视频分享的开源技能 Download Anything（仓库 nengong/download-anything），一个技能整合视频图片、播客音频、网盘小文件、应用安装包、论文电子书、网页长文归档 6 类下载场景
+    picked:
+      - download-anything
 
 # 新增条目模板（复制到上方 sources 列表中使用）
 #  - name: <来源名称>
