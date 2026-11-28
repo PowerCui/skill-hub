@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: 7d9994c999f82a0297c74aed88754164_de7fab78eb4811f1b13a525400de85a5
+    ReservedCode1: 4pW4e2rFnFswjSrXiXJlF8cQQDIv7fyJuzLi752NqP26uUVCzGRaqNnlgmvuei1xCcNyXG4tRbCdGTKM4Wj+VYIt875xBFz0ZFIKvmzPr5zpho563fLW0iS3NVFPjbA+V4RNtTczchAu4WaHQ0CAL1xv0NQ5Iz1e1K++F2+yLNBwwLADk/t2+TyjmYQ=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: 7d9994c999f82a0297c74aed88754164_de7fab78eb4811f1b13a525400de85a5
+    ReservedCode2: 4pW4e2rFnFswjSrXiXJlF8cQQDIv7fyJuzLi752NqP26uUVCzGRaqNnlgmvuei1xCcNyXG4tRbCdGTKM4Wj+VYIt875xBFz0ZFIKvmzPr5zpho563fLW0iS3NVFPjbA+V4RNtTczchAu4WaHQ0CAL1xv0NQ5Iz1e1K++F2+yLNBwwLADk/t2+TyjmYQ=
+---
+
 # Skill Hub · 我的 Agent 技能清单
 
 [![License](https://img.shields.io/github/license/PowerCui/skill-hub?color=blue)](LICENSE)
@@ -50,60 +61,41 @@ skill-hub/
 
 | 分类 | 数量 | 代表场景 |
 | --- | --- | --- |
-| 生活服务 | 8 | 旅行规划、游戏福利与战绩、天气、志愿填报、微信读书 |
-| 研究调研 | 4 | 跨平台舆情调研、新闻资讯、思维框架视角 |
-| 效率办公 | 3 | 每日回顾与站会、下载与归档 |
-| 开发工程 | 3 | 地图接入、技能检索 |
-| 数据处理 | 3 | 行情数据、图谱与进阶分析 |
-| 内容创作 | 3 | Markdown 转 HTML、翻页式 PPT |
-| 系统自动化 | 2 | 游戏性能优化、技能安全审查 |
+| 内容创作 | 45 | 视频动效与剪辑（HyperFrames / Remotion）、PPT、设计视觉 |
+| 开发工程 | 22 | 前端与 React 规范、Vercel 部署、MCP 与 API 接入、浏览器自动化 |
+| 效率办公 | 12 | 每日回顾与站会、Office/PDF 处理、邮件与文档写作 |
+| 系统自动化 | 9 | 游戏性能优化、Windows 磁盘清理、技能创作与安全审查、magpie 运维 |
+| 生活服务 | 9 | 旅行规划、游戏福利与战绩、天气、志愿填报、微信读书、B 站 |
+| 研究调研 | 8 | 跨平台舆情、公司市场调研、Exa 检索、新闻资讯、思维框架视角 |
+| 数据处理 | 4 | 行情数据、图谱与进阶分析、表格处理 |
+| **合计** | **109** | — |
 
-#### 生活服务（8）
+#### 核心技能（自建 / 精选，26）
 
-- [ai-travel-skill-core](skills/ai-travel-skill-core/SKILL.md) — 旅行规划
-- [free-games-query](skills/free-games-query/SKILL.md) — 免费游戏领取
-- [gaokao-volunteer-advisor](skills/gaokao-volunteer-advisor/SKILL.md) — 高考志愿
-- [rust-evolution-review](skills/rust-evolution-review/SKILL.md) — 失控进化战绩
-- [rust-welfare](skills/rust-welfare/SKILL.md) — 失控进化福利
-- [stardew-profit-planner](skills/stardew-profit-planner/SKILL.md) — 星露谷收益规划
-- [weather-china](skills/weather-china/SKILL.md) — 国内天气
-- [wechat-reader](skills/wechat-reader/SKILL.md) — 微信读书
+| 分类 | 技能 |
+| --- | --- |
+| 生活服务 | [ai-travel-skill-core](skills/ai-travel-skill-core/SKILL.md) 旅行规划 ｜ [free-games-query](skills/free-games-query/SKILL.md) 免费游戏 ｜ [gaokao-volunteer-advisor](skills/gaokao-volunteer-advisor/SKILL.md) 高考志愿 ｜ [rust-evolution-review](skills/rust-evolution-review/SKILL.md) 失控进化战绩 ｜ [rust-welfare](skills/rust-welfare/SKILL.md) 失控进化福利 ｜ [stardew-profit-planner](skills/stardew-profit-planner/SKILL.md) 星露谷收益 ｜ [weather-china](skills/weather-china/SKILL.md) 国内天气 ｜ [wechat-reader](skills/wechat-reader/SKILL.md) 微信读书 |
+| 研究调研 | [elon-musk-perspective](skills/elon-musk-perspective/SKILL.md) 马斯克视角 ｜ [feynman-perspective](skills/feynman-perspective/SKILL.md) 费曼视角 ｜ [last30days](skills/last30days/SKILL.md) 近 30 天调研 ｜ [tencent-news](skills/tencent-news/SKILL.md) 腾讯新闻 |
+| 效率办公 | [daily-review](skills/daily-review/SKILL.md) 每日回顾 ｜ [daily-standup](skills/daily-standup/SKILL.md) 每日站会 ｜ [download-anything](skills/download-anything/SKILL.md) 通用下载 |
+| 开发工程 | [amap-jsapi-skill](skills/amap-jsapi-skill/SKILL.md) 高德地图 JSAPI ｜ [baidu-ai-map](skills/baidu-ai-map/SKILL.md) 百度地图 ｜ [find-skills](skills/find-skills/SKILL.md) 技能检索 |
+| 数据处理 | [ontology](skills/ontology/SKILL.md) 本体与知识结构 ｜ [ths-advanced-analysis](skills/ths-advanced-analysis/SKILL.md) 同花顺进阶分析 ｜ [westockdata](skills/westockdata/SKILL.md) 行情数据 |
+| 内容创作 | [baoyu-markdown-to-html](skills/baoyu-markdown-to-html/SKILL.md) Markdown 转 HTML ｜ [guizang-ppt-skill](skills/guizang-ppt-skill/SKILL.md) 翻页 PPT ｜ [html-ppt](skills/html-ppt/SKILL.md) HTML 演示文稿 |
+| 系统自动化 | [game-performance-boost](skills/game-performance-boost/SKILL.md) 游戏性能优化 ｜ [skill-vetter](skills/skill-vetter/SKILL.md) 技能安全审查 |
 
-#### 研究调研（4）
+#### magpie 技能库收编（83）
 
-- [elon-musk-perspective](skills/elon-musk-perspective/SKILL.md) — 马斯克视角
-- [feynman-perspective](skills/feynman-perspective/SKILL.md) — 费曼视角
-- [last30days](skills/last30days/SKILL.md) — 近 30 天调研
-- [tencent-news](skills/tencent-news/SKILL.md) — 腾讯新闻
+从本机 `~/.config/magpie/library/skills` 整库收编，正文保留英文原文，元信息统一补齐 `category` / `tags` / `version` / `author`。主题分布：
 
-#### 效率办公（3）
+- **HyperFrames 视频制作**：`hyperframes` 系列（核心、CLI、组件库、动效总纲、接缝与字幕规范）、`motion-doctrine`、`media-use`、各类片头/轮播/标题动效、`reverse-any-video`、`style-sampling`、`slideshow`
+- **Remotion 视频制作**：`remotion-*` 全系列（最佳实践路由、字幕、渲染、地图、交互、SaaS、迁移到 HyperFrames 等）
+- **Vercel 与前端工程**：`vercel-*` 6 个、`frontend-design`、`web-artifacts-builder`、`web-design-guidelines`、`webapp-testing`
+- **文档与知识**：`docx`、`pdf`、`pptx`、`xlsx`、`office-transform`、`ima-skills`、`doc-coauthoring`、`writing-guidelines`、`internal-comms`
+- **检索与调研**：`exa-search`、`exa-contents`、`build-with-exa`、`company-research`、`lead-generation`
+- **Agent 与自动化**：`agent-browser`、`cherry-browser`、`cherry-computer`、`cherry-tool-guide`、`claude-api`、`mcp-builder`、`code-mate-*`、`skill-creator`
+- **magpie 运维**：`magpie-quota`、`magpie-sessions`、`magpie-setup`
+- **其他**：`windows-disk-doctor`、`bilibili-cli`、`agently-mail`、`algorithmic-art`、`canvas-design`、`brand-guidelines`、`theme-factory`、`slack-gif-creator`、`figma`、`design-mobile-apps`、`expo-examples`
 
-- [daily-review](skills/daily-review/SKILL.md) — 每日回顾
-- [daily-standup](skills/daily-standup/SKILL.md) — 每日站会
-- [download-anything](skills/download-anything/SKILL.md) — 通用下载
-
-#### 开发工程（3）
-
-- [amap-jsapi-skill](skills/amap-jsapi-skill/SKILL.md) — 高德地图 JSAPI
-- [baidu-ai-map](skills/baidu-ai-map/SKILL.md) — 百度地图
-- [find-skills](skills/find-skills/SKILL.md) — 技能检索
-
-#### 数据处理（3）
-
-- [ontology](skills/ontology/SKILL.md) — 本体与知识结构
-- [ths-advanced-analysis](skills/ths-advanced-analysis/SKILL.md) — 同花顺进阶分析
-- [westockdata](skills/westockdata/SKILL.md) — 行情数据
-
-#### 内容创作（3）
-
-- [baoyu-markdown-to-html](skills/baoyu-markdown-to-html/SKILL.md) — Markdown 转 HTML
-- [guizang-ppt-skill](skills/guizang-ppt-skill/SKILL.md) — 翻页 PPT
-- [html-ppt](skills/html-ppt/SKILL.md) — HTML 演示文稿
-
-#### 系统自动化（2）
-
-- [game-performance-boost](skills/game-performance-boost/SKILL.md) — 游戏性能优化
-- [skill-vetter](skills/skill-vetter/SKILL.md) — 技能安全审查
+未收录：`find-skills`（仓库已有自建版本）、`registry-pinned-command` 与 `template-skill`（原为空壳/模板占位）。
 
 ---
 
@@ -162,7 +154,7 @@ Copy-Item -Recurse -Force ".\skills\daily-standup" $dst
 | 人工筛选后收编 | 不自动镜像第三方仓库 |
 | 单仓库、单分支、直接提交 | 不做权限体系与多人审阅流 |
 
-规模建议：10~50 个技能时这套结构最舒服。超过之后索引表会变长，再考虑升级到方案 B（自动化元数据抽取 + 质量评分 + 安全分级）。
+规模建议：10~50 个技能时这套结构最舒服；当前 109 个，索引表已明显变长，再扩容前建议先升级到方案 B（自动化元数据抽取 + 质量评分 + 安全分级）。
 
 ---
 
@@ -178,3 +170,4 @@ Copy-Item -Recurse -Force ".\skills\daily-standup" $dst
 ## License
 
 MIT
+*（内容由AI生成，仅供参考）*

@@ -58,6 +58,96 @@ sources:
     picked:
       - download-anything
 
+  - name: 本机 magpie 技能库
+    url: '%USERPROFILE%\.config\magpie\library\skills'
+    type: local-dir
+    status: picked
+    note: magpie（usemagpie.ai）随装技能库共 86 个，覆盖 HyperFrames/Remotion 视频制作、Vercel 与前端工程、Office 文档、Exa 检索、Agent 自动化与 magpie 自身运维；整库收编 83 个（跳过 find-skills 已有版本、registry-pinned-command 与 template-skill 两个空壳），正文保留英文原文，元信息已补齐分类与标签
+    picked:
+      - agent-browser
+      - agently-mail
+      - algorithmic-art
+      - bilibili-cli
+      - brand-guidelines
+      - build-with-exa
+      - canopy-part-title
+      - canvas-design
+      - captions-overlay
+      - changelog-video
+      - cherry-browser
+      - cherry-computer
+      - cherry-tool-guide
+      - claude-api
+      - code-mate-github-copilot
+      - code-mate-opencode
+      - code-slice-hero
+      - company-research
+      - cuboid-carousel
+      - cut-the-curve
+      - deploy-to-vercel
+      - design-mobile-apps
+      - doc-coauthoring
+      - docx
+      - exa-contents
+      - exa-search
+      - expo-examples
+      - figma
+      - frontend-design
+      - frost-sequence-camera-orbit
+      - glass-shard-title
+      - hyperframes
+      - hyperframes-cli
+      - hyperframes-registry
+      - ima-skills
+      - internal-comms
+      - lead-generation
+      - lemo-opuscar
+      - magpie-quota
+      - magpie-sessions
+      - magpie-setup
+      - mcp-builder
+      - media-use
+      - motion-doctrine
+      - office-transform
+      - orbit-card
+      - oversized-cursor
+      - pdf
+      - pptx
+      - remotion-best-practices
+      - remotion-captions
+      - remotion-create
+      - remotion-docs
+      - remotion-interactivity
+      - remotion-license
+      - remotion-maps
+      - remotion-markup
+      - remotion-multimedia
+      - remotion-render
+      - remotion-saas
+      - remotion-studio
+      - remotion-to-hyperframes
+      - remotion-upgrade
+      - reverse-any-video
+      - seam-craft
+      - skill-creator
+      - slack-gif-creator
+      - slideshow
+      - style-sampling
+      - theme-factory
+      - vercel-cli-with-tokens
+      - vercel-composition-patterns
+      - vercel-optimize
+      - vercel-react-best-practices
+      - vercel-react-native-skills
+      - vercel-react-view-transitions
+      - web-artifacts-builder
+      - web-design-guidelines
+      - webapp-testing
+      - windows-disk-doctor
+      - wireframe-portal-title
+      - writing-guidelines
+      - xlsx
+
 # 新增条目模板（复制到上方 sources 列表中使用）
 #  - name: <来源名称>
 #    url: <地址>
