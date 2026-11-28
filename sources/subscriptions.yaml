@@ -1,0 +1,35 @@
+# 外部技能源订阅台账
+#
+# 定位：只登记「值得持续关注」的技能来源，不自动同步、不自动镜像。
+# 需要某个技能时，按 url 单独拉取 → 按 CONTRIBUTING.md 改写 → 收编进 skills/。
+#
+# 状态取值：
+#   watching  关注中，尚未收编任何技能
+#   picked    已从该源收编过技能（在 picked 里记录收编了哪些）
+#   dropped   已放弃（记下放弃原因，避免重复踩坑）
+
+version: 1
+updated: "2026-11-28"
+
+sources:
+  - name: anthropics/skills
+    url: https://github.com/anthropics/skills
+    type: github-repo
+    status: watching
+    note: 官方示例技能集合，格式规范可直接参照，适合作为 SKILL.md 写法基准
+    picked: []
+
+  - name: 本地 Marvis 技能市场
+    url: "%APPDATA%\\Tencent\\Marvis\\User\\<openid>\\skills\\market"
+    type: local-dir
+    status: watching
+    note: 本机已安装的市场技能，可直接浏览格式与分类，挑有用的改写收编
+    picked: []
+
+# 新增条目模板（复制到上方 sources 列表中使用）
+#  - name: <来源名称>
+#    url: <地址>
+#    type: github-repo | website | local-dir | blog
+#    status: watching
+#    note: <关注理由 / 这个源擅长什么>
+#    picked: []
