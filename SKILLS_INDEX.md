@@ -1,20 +1,20 @@
 # 技能索引
 
 > 本文件由 `scripts/build_index.py` 自动生成，**请勿手工编辑**。
-> 最后更新：2026-11-29 ｜ 共 134 个技能
+> 最后更新：2026-11-29 ｜ 共 135 个技能
 
 ## 分类统计
 
 | 分类 | 数量 |
 | --- | --- |
-| 效率办公（`productivity`） | 12 |
+| 效率办公（`productivity`） | 13 |
 | 开发工程（`dev`） | 34 |
 | 数据处理（`data`） | 4 |
 | 内容创作（`content`） | 57 |
 | 研究调研（`research`） | 9 |
 | 系统自动化（`system`） | 9 |
 | 生活服务（`life`） | 9 |
-| **合计** | **134** |
+| **合计** | **135** |
 
 ## 全部技能
 
@@ -31,6 +31,7 @@
 | [office-transform](skills/office-transform/SKILL.md) | 从 xlsx/docx/pdf/pptx 中抽取或编辑选区，输出为新文件。 | 效率办公 | office、convert、pdf | 1.0.0 | 2026-11-29 |
 | [pdf](skills/pdf/SKILL.md) | PDF 全流程处理：读取、拆分合并、旋转、水印、表单填写与文本抽取。 | 效率办公 | pdf、document、office | 1.0.0 | 2026-11-29 |
 | [pptx](skills/pptx/SKILL.md) | 涉及 .pptx / .potx 文件时的创建、编辑与模板处理。 | 效率办公 | ppt、slides、office | 1.0.0 | 2026-11-29 |
+| [skill-router](skills/skill-router/SKILL.md) | 当任务无法明确归属某个技能时使用。先查技能目录、再按任务类型对照表定位应加载的技能 id，最后加载执行，避免凭印象编造技能名或重复造轮子。触发词：用哪个技能、该调什么技能、有没有技能能做这个、拿不准走哪个流程、技能怎么选、这个任务归哪个技能。 | 效率办公 | router、meta、skill-index、dispatch | 1.0.0 | 2026-11-29 |
 | [writing-guidelines](skills/writing-guidelines/SKILL.md) | 按 Writing Guidelines 审核文档与文案。 | 效率办公 | writing、review、prose | 1.0.0 | 2026-11-29 |
 | [agent-browser](skills/agent-browser/SKILL.md) | 浏览器自动化 CLI：打开网页、填表、点击、截图、抓数据、测试 Web 应用，适合需要程序化操作网页的任务。 | 开发工程 | browser、automation、cli | 1.0.0 | 2026-11-29 |
 | [amap-jsapi-skill](skills/amap-jsapi-skill/SKILL.md) | 高德地图 JSAPI v2.0（WebGL）开发指导：地图生命周期、安全密钥配置、3D 视图、覆盖物与 LBS 服务集成。 | 开发工程 | map、amap、jsapi、frontend | 1.1.0 | 2026-11-29 |
@@ -170,6 +171,7 @@
 - **office-transform**：从 xlsx/docx/pdf/pptx 中抽取或编辑选区，输出为新文件。 ｜ 标签：office、convert、pdf
 - **pdf**：PDF 全流程处理：读取、拆分合并、旋转、水印、表单填写与文本抽取。 ｜ 标签：pdf、document、office
 - **pptx**：涉及 .pptx / .potx 文件时的创建、编辑与模板处理。 ｜ 标签：ppt、slides、office
+- **skill-router**：当任务无法明确归属某个技能时使用。先查技能目录、再按任务类型对照表定位应加载的技能 id，最后加载执行，避免凭印象编造技能名或重复造轮子。触发词：用哪个技能、该调什么技能、有没有技能能做这个、拿不准走哪个流程、技能怎么选、这个任务归哪个技能。 ｜ 标签：router、meta、skill-index、dispatch
 - **writing-guidelines**：按 Writing Guidelines 审核文档与文案。 ｜ 标签：writing、review、prose
 
 ### 开发工程（`dev`）

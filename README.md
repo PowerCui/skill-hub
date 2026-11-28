@@ -57,20 +57,26 @@ skill-hub/
 | --- | --- | --- |
 | 内容创作 | 57 | 视频动效与剪辑（HyperFrames / Remotion / Remotion Skills）、PPT、设计视觉、配音与 Stitch 设计流程 |
 | 开发工程 | 34 | 前端与 React 规范、Vercel 部署、MCP 与 API 接入、浏览器自动化、架构图与代码简化 |
-| 效率办公 | 12 | 每日回顾与站会、Office/PDF 处理、邮件与文档写作 |
+| 效率办公 | 13 | 技能路由、每日回顾与站会、Office/PDF 处理、邮件与文档写作 |
 | 系统自动化 | 9 | 游戏性能优化、Windows 磁盘清理、技能创作与安全审查、magpie 运维 |
 | 生活服务 | 9 | 旅行规划、游戏福利与战绩、天气、志愿填报、微信读书、B 站 |
 | 研究调研 | 9 | 跨平台舆情、公司市场调研、Exa 检索、新闻资讯、思维框架视角、代码动画图鉴 |
 | 数据处理 | 4 | 行情数据、图谱与进阶分析、表格处理 |
-| **合计** | **134** | — |
+| **合计** | **135** | — |
 
-#### 核心技能（自建 / 精选，26）
+#### 拿不准用哪个技能时：`skill-router`
+
+技能一多，「这个活该走哪个技能」本身就成了问题。自建的 [skill-router](skills/skill-router/SKILL.md) 就是这一层的调度台：`description` 明确写「当任务无法明确归属某个技能时使用」，正文是一张覆盖全部技能（当前 135 个）的**任务类型 → 技能 id** 对照表，另附优先级与边界规则、常见歧义消解表、无匹配时的兜底路径。
+
+流程只有三步：**先查 `SKILLS_INDEX.md` 确认技能真实存在 → 查表定位 id → `use_skill` 加载，之后交给被选中的技能执行**。表里没有的，不硬套，转 `find-skills` 检索或 `skill-creator` 自建；装第三方技能前先过 `skill-vetter`。加了这个技能后，Agent 遇到边界模糊的任务会先读表，而不是凭印象拼技能名。
+
+#### 核心技能（自建 / 精选，27）
 
 | 分类 | 技能 |
 | --- | --- |
 | 生活服务 | [ai-travel-skill-core](skills/ai-travel-skill-core/SKILL.md) 旅行规划 ｜ [free-games-query](skills/free-games-query/SKILL.md) 免费游戏 ｜ [gaokao-volunteer-advisor](skills/gaokao-volunteer-advisor/SKILL.md) 高考志愿 ｜ [rust-evolution-review](skills/rust-evolution-review/SKILL.md) 失控进化战绩 ｜ [rust-welfare](skills/rust-welfare/SKILL.md) 失控进化福利 ｜ [stardew-profit-planner](skills/stardew-profit-planner/SKILL.md) 星露谷收益 ｜ [weather-china](skills/weather-china/SKILL.md) 国内天气 ｜ [wechat-reader](skills/wechat-reader/SKILL.md) 微信读书 |
 | 研究调研 | [elon-musk-perspective](skills/elon-musk-perspective/SKILL.md) 马斯克视角 ｜ [feynman-perspective](skills/feynman-perspective/SKILL.md) 费曼视角 ｜ [last30days](skills/last30days/SKILL.md) 近 30 天调研 ｜ [tencent-news](skills/tencent-news/SKILL.md) 腾讯新闻 |
-| 效率办公 | [daily-review](skills/daily-review/SKILL.md) 每日回顾 ｜ [daily-standup](skills/daily-standup/SKILL.md) 每日站会 ｜ [download-anything](skills/download-anything/SKILL.md) 通用下载 |
+| 效率办公 | [skill-router](skills/skill-router/SKILL.md) 技能路由 ｜ [daily-review](skills/daily-review/SKILL.md) 每日回顾 ｜ [daily-standup](skills/daily-standup/SKILL.md) 每日站会 ｜ [download-anything](skills/download-anything/SKILL.md) 通用下载 |
 | 开发工程 | [amap-jsapi-skill](skills/amap-jsapi-skill/SKILL.md) 高德地图 JSAPI ｜ [baidu-ai-map](skills/baidu-ai-map/SKILL.md) 百度地图 ｜ [find-skills](skills/find-skills/SKILL.md) 技能检索 |
 | 数据处理 | [ontology](skills/ontology/SKILL.md) 本体与知识结构 ｜ [ths-advanced-analysis](skills/ths-advanced-analysis/SKILL.md) 同花顺进阶分析 ｜ [westockdata](skills/westockdata/SKILL.md) 行情数据 |
 | 内容创作 | [baoyu-markdown-to-html](skills/baoyu-markdown-to-html/SKILL.md) Markdown 转 HTML ｜ [guizang-ppt-skill](skills/guizang-ppt-skill/SKILL.md) 翻页 PPT ｜ [html-ppt](skills/html-ppt/SKILL.md) HTML 演示文稿 |
@@ -161,7 +167,7 @@ Copy-Item -Recurse -Force ".\skills\daily-standup" $dst
 | 人工筛选后收编 | 不自动镜像第三方仓库 |
 | 单仓库、单分支、直接提交 | 不做权限体系与多人审阅流 |
 
-规模建议：10~50 个技能时这套结构最舒服；当前 134 个，索引表已明显变长，再扩容前建议先升级到方案 B（自动化元数据抽取 + 质量评分 + 安全分级）。
+规模建议：10~50 个技能时这套结构最舒服；当前 135 个，索引表已明显变长，再扩容前建议先升级到方案 B（自动化元数据抽取 + 质量评分 + 安全分级）。
 
 ---
 
