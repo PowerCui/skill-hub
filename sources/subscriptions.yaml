@@ -169,7 +169,7 @@ sources:
     url: https://github.com/syydaniel/awesome-code-animation
     type: github-repo
     status: picked
-    note: 代码画风图鉴，485 个代码动画项目按画风索引（MIT）；已收编并补写 SKILL.md 检索说明，data/ docs/ assets/ scripts/ site/ 完整搬运
+    note: 代码画风图鉴，485 个代码动画项目按画风索引（MIT）；已收编并补写 SKILL.md 检索说明；素材不随仓库分发，data/ docs/ assets/ scripts/ site/ 改为按原仓库直链获取
   - name: google-labs-code/stitch-skills
     url: https://github.com/google-labs-code/stitch-skills
     type: github-repo

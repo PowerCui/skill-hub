@@ -15,9 +15,15 @@ source_url: "https://github.com/syydaniel/awesome-code-animation"
 
 当前收录：485 个项目、17 种主流画风 + 小众画风区 21 种、活跃项目 362 个；数据更新于 2026-11-23。
 
-## 数据在哪
+## 数据在哪（素材不随技能存放，按需从原仓库取）
 
-| 文件 | 内容 |
+本技能只放这份说明书与 LICENSE。图鉴的结构化数据、图片、展示视频**都不随本目录分发**，要用时按下面地址从原仓库取，不要假设本地已有 `data/`、`docs/` 等目录。
+
+- 仓库：<https://github.com/syydaniel/awesome-code-animation>（MIT）
+- 目录浏览：<https://github.com/syydaniel/awesome-code-animation/tree/main/data>
+- 直链前缀：`https://raw.githubusercontent.com/syydaniel/awesome-code-animation/main/`，后接下表「原仓库路径」
+
+| 原仓库路径 | 内容 |
 | --- | --- |
 | `data/projects.json` | 485 个项目，字段：`repo` / `name` / `tags`（画风 key 数组）/ `lang` / `use`（用途） / `desc` / `license` / `stars` / `pushed_at` / `archived` / `gh_desc` / `added` |
 | `data/styles.json` | 38 条画风定义：`key` / `name`（中文名） / `en` / `color` / `look`（画面特征描述） |
@@ -28,6 +34,29 @@ source_url: "https://github.com/syydaniel/awesome-code-animation"
 | `data/excluded.json` | 看过但未收录的项目与原因（判断某项目为何缺席时查这里） |
 | `data/showcase.json` | 用图鉴工具做出来的作品，`docs/showcase/` 下有封面与视频 |
 | `data/meta.json` | 数据更新时间 |
+
+拉到本地临时目录缓存后再读，避免每次重复下载：
+
+```python
+import json, urllib.request, pathlib, tempfile
+
+BASE  = "https://raw.githubusercontent.com/syydaniel/awesome-code-animation/main/"
+CACHE = pathlib.Path(tempfile.gettempdir()) / "awesome-code-animation"
+
+def load(rel):
+    local = CACHE / rel
+    if not local.exists():
+        local.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(BASE + rel, timeout=30) as r:
+            local.write_bytes(r.read())
+    return json.loads(local.read_text(encoding="utf-8"))
+```
+
+需要成品文本或大体积素材（`docs/showcase/` 视频、`assets/` 色卡、`docs/index.html`）时，直接看仓库网页，或浅克隆一份临时副本：
+
+```bash
+git clone --depth 1 https://github.com/syydaniel/awesome-code-animation <临时目录>
+```
 
 ## 怎么用
 
@@ -41,10 +70,8 @@ source_url: "https://github.com/syydaniel/awesome-code-animation"
 示例过滤（标准库，无依赖）：
 
 ```python
-import json
-projects = json.load(open("data/projects.json", encoding="utf-8"))
-styles   = json.load(open("data/styles.json", encoding="utf-8"))
 key = "pixel"   # 从 styles.json 里匹配出的画风 key
+projects, styles = load("data/projects.json"), load("data/styles.json")   # load() 见「数据在哪」
 hits = [p for p in projects if key in p.get("tags", []) and not p.get("archived")]
 hits.sort(key=lambda p: p.get("stars", 0), reverse=True)
 ```
@@ -58,7 +85,7 @@ hits.sort(key=lambda p: p.get("stars", 0), reverse=True)
 - 已归档（只读）仓库不收；未收录的项目与原因记入 `data/excluded.json`。
 - 状态按最近一次 push 计算：🟢 活跃（半年内）· 🟡 放缓（两年内）· ⚪ 停更（超两年）。
 
-## 站点与构建
+## 站点与构建（脚本与模板都在原仓库，本目录不随附）
 
 - `scripts/build.py`：由 `data/*.json` 生成 README 与站点；`scripts/discover.py` 发现候选项目；`scripts/update_stats.py` 刷新星数与状态；`scripts/render_swatches.py` 渲染画风色卡。
 - `site/template.html` + `site/gateway.js`：网页版模板与 3D 画风转盘入口；构建产物在 `docs/index.html`。
@@ -72,5 +99,5 @@ hits.sort(key=lambda p: p.get("stars", 0), reverse=True)
 
 ---
 
-> 来源：https://github.com/syydaniel/awesome-code-animation（原始路径：./）
-> 作者：syydaniel · 许可：MIT · 配套文件（data/ docs/ assets/ scripts/ site/）已完整搬运至本目录。
+> 来源：https://github.com/syydaniel/awesome-code-animation
+> 作者：syydaniel · 许可：MIT · 本目录只保留本说明书与 LICENSE，data/ docs/ assets/ scripts/ site/ 等素材不随附，一律按上文直链从原仓库按需获取。

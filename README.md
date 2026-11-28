@@ -97,7 +97,7 @@ skill-hub/
 
 - **开口 Kaikou**（[syydaniel/kaikou](https://github.com/syydaniel/kaikou)，MIT，1 个）：`kaikou` —— 声音克隆配音流程，解决克隆音色一开口就像念稿的问题
 - **卡字 Kazi**（[syydaniel/kazi](https://github.com/syydaniel/kazi)，MIT，1 个）：`kazi` —— 讲解视频旁白与画面卡点对齐的卡字动画
-- **代码画风图鉴**（[syydaniel/awesome-code-animation](https://github.com/syydaniel/awesome-code-animation)，MIT，1 个）：`awesome-code-animation` —— 按画风索引 485 个代码动画开源项目，附带 `data/` 结构化数据与检索脚本
+- **代码画风图鉴**（[syydaniel/awesome-code-animation](https://github.com/syydaniel/awesome-code-animation)，MIT，1 个）：`awesome-code-animation` —— 按画风索引 485 个代码动画开源项目；数据与展示素材不随仓库分发，技能内以原仓库直链按需获取
 - **Stitch Skills**（[google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills)，Apache-2.0，16 个）：`stitch-*` —— 设计 / 构建 / 工具三包，覆盖 react-components、react-native、react-vite-dashboard、remotion、shadcn-ui、code-to-design、extract-design-md、extract-static-html、generate-design、manage-design-system、upload-to-stitch、design-md、enhance-prompt、site-md、stitch-loop、taste-design。注：需先配好 Stitch MCP；原仓库标注「非谷歌官方支持产品」，按第三方开源项目看待
 - **Archify**（[tt-a1i/archify](https://github.com/tt-a1i/archify)，MIT，6 个）：`archify`（十类关系图 → 可交互单文件 HTML）、`archify-pr`（PR/MR 可视化讲解），以及仓库内部维护技能 `archify-review`、`archify-tuning`、`simplify-codebase`、`test-value`
 
