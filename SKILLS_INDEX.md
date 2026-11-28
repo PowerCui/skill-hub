@@ -1,20 +1,20 @@
 # 技能索引
 
 > 本文件由 `scripts/build_index.py` 自动生成，**请勿手工编辑**。
-> 最后更新：2026-11-29 ｜ 共 109 个技能
+> 最后更新：2026-11-29 ｜ 共 134 个技能
 
 ## 分类统计
 
 | 分类 | 数量 |
 | --- | --- |
 | 效率办公（`productivity`） | 12 |
-| 开发工程（`dev`） | 22 |
+| 开发工程（`dev`） | 34 |
 | 数据处理（`data`） | 4 |
-| 内容创作（`content`） | 45 |
-| 研究调研（`research`） | 8 |
+| 内容创作（`content`） | 57 |
+| 研究调研（`research`） | 9 |
 | 系统自动化（`system`） | 9 |
 | 生活服务（`life`） | 9 |
-| **合计** | **109** |
+| **合计** | **134** |
 
 ## 全部技能
 
@@ -34,6 +34,10 @@
 | [writing-guidelines](skills/writing-guidelines/SKILL.md) | 按 Writing Guidelines 审核文档与文案。 | 效率办公 | writing、review、prose | 1.0.0 | 2026-11-29 |
 | [agent-browser](skills/agent-browser/SKILL.md) | 浏览器自动化 CLI：打开网页、填表、点击、截图、抓数据、测试 Web 应用，适合需要程序化操作网页的任务。 | 开发工程 | browser、automation、cli | 1.0.0 | 2026-11-29 |
 | [amap-jsapi-skill](skills/amap-jsapi-skill/SKILL.md) | 高德地图 JSAPI v2.0（WebGL）开发指导：地图生命周期、安全密钥配置、3D 视图、覆盖物与 LBS 服务集成。 | 开发工程 | map、amap、jsapi、frontend | 1.1.0 | 2026-11-29 |
+| [archify](skills/archify/SKILL.md) | 把架构、工作流、时序、数据流、生命周期、ERD、类图、树图、时间线、瀑布图等关系画成可交互单文件 HTML，带明暗主题并可导出 PNG/SVG/WebM。 | 开发工程 | diagram、architecture、html、visualization | 0.1.0 | 2026-11-29 |
+| [archify-pr](skills/archify-pr/SKILL.md) | 用可视化架构图、流程图、时序图讲解分支改动与 GitHub PR / GitLab MR 变更。 | 开发工程 | diagram、pull-request、code-review、git | 0.1.0 | 2026-11-29 |
+| [archify-review](skills/archify-review/SKILL.md) | 从价值、成本与影响三个角度审查 Archify 的 issue、PR 与代码，支撑有据可依的维护决策（仓库内部维护技能）。 | 开发工程 | review、triage、maintenance、archify | 0.1.0 | 2026-11-29 |
+| [archify-tuning](skills/archify-tuning/SKILL.md) | 用生成实验与 trace 评估提升 Archify 的出图准确度、视觉质量与编写速度（仓库内部维护技能）。 | 开发工程 | evaluation、trace、diagram-quality、archify | 0.1.0 | 2026-11-29 |
 | [baidu-ai-map](skills/baidu-ai-map/SKILL.md) | 百度地图 Agent Plan：无需自建开发者应用，直接调用 AI 地点检索、路线规划等地图能力。 | 开发工程 | map、baidu、agent、lbs | 1.0.0 | 2026-11-29 |
 | [build-with-exa](skills/build-with-exa/SKILL.md) | 用 Exa API 搭建应用与 Agent：搜索、内容提取、线索生成等能力集成。 | 开发工程 | exa、api、agent | 1.0.0 | 2026-11-29 |
 | [cherry-browser](skills/cherry-browser/SKILL.md) | 控制用户可见的 Agent 浏览器：导航、点击、输入、滚动与截图。 | 开发工程 | browser、automation、agent | 2.0.0 | 2026-11-29 |
@@ -45,6 +49,14 @@
 | [find-skills](skills/find-skills/SKILL.md) | 技能发现与安装：当用户问「有没有能做 X 的技能」时，在技能生态里检索并安装合适的技能。 | 开发工程 | skills、discovery、install | 1.0.0 | 2026-11-29 |
 | [frontend-design](skills/frontend-design/SKILL.md) | 新界面前端视觉设计指引：做出有辨识度、不套模板的设计。 | 开发工程 | frontend、design、ui | 1.0.0 | 2026-11-29 |
 | [mcp-builder](skills/mcp-builder/SKILL.md) | 编写高质量 MCP（Model Context Protocol）服务端的指南。 | 开发工程 | mcp、server、protocol | 1.0.0 | 2026-11-29 |
+| [simplify-codebase](skills/simplify-codebase/SKILL.md) | 代码简化审计与授权范围内的复杂度回收：基于证据删除死代码、重复状态、冗余 API/分层与过度设计。 | 开发工程 | refactoring、dead-code、complexity、audit | 0.1.0 | 2026-11-29 |
+| [stitch-extract-static-html](skills/stitch-extract-static-html/SKILL.md) | 抽取静态 HTML 的结构与样式快照，用于设计还原与改动前后比对。 | 开发工程 | stitch、html、snapshot、css | 1.0.0 | 2026-11-29 |
+| [stitch-react-components](skills/stitch-react-components/SKILL.md) | 把 Stitch 设计稿转成模块化 Vite + React 组件，或同步更新既有组件以对齐最新设计，含 AST 校验。 | 开发工程 | stitch、react、vite、frontend | 1.0.0 | 2026-11-29 |
+| [stitch-react-native](skills/stitch-react-native/SKILL.md) | 把 Stitch 设计稿转成 React Native 组件，复用设计系统令牌对齐移动端样式。 | 开发工程 | stitch、react-native、mobile、frontend | 1.0.0 | 2026-11-29 |
+| [stitch-react-vite-dashboard](skills/stitch-react-vite-dashboard/SKILL.md) | 按 Stitch 设计稿搭建 React + Vite 仪表盘页面结构。 | 开发工程 | stitch、react、dashboard、vite | 1.0.0 | 2026-11-29 |
+| [stitch-shadcn-ui](skills/stitch-shadcn-ui/SKILL.md) | 把 Stitch 设计落地为 shadcn/ui 组件，含组件目录、定制与迁移指引及 Tailwind v4 校验。 | 开发工程 | stitch、shadcn-ui、tailwind、frontend | 1.0.0 | 2026-11-29 |
+| [stitch-upload-to-stitch](skills/stitch-upload-to-stitch/SKILL.md) | 把本地设计资源与素材上传到 Stitch 项目。 | 开发工程 | stitch、upload、assets、mcp | 1.0.0 | 2026-11-29 |
+| [test-value](skills/test-value/SKILL.md) | 测试价值审计：改善慢、不稳定、冗余或脆弱测试的反馈成本，并辅助实现期挑选该写哪些测试。 | 开发工程 | testing、flaky-tests、audit、feedback-cost | 0.1.0 | 2026-11-29 |
 | [vercel-cli-with-tokens](skills/vercel-cli-with-tokens/SKILL.md) | 用 token 鉴权在 Vercel 上部署与管理项目。 | 开发工程 | vercel、cli、deploy | 1.0.0 | 2026-11-29 |
 | [vercel-composition-patterns](skills/vercel-composition-patterns/SKILL.md) | 可扩展的 React 组合模式，用于重构组件。 | 开发工程 | react、patterns、refactor | 1.0.0 | 2026-11-29 |
 | [vercel-optimize](skills/vercel-optimize/SKILL.md) | 已部署 Vercel 项目的成本与性能优化。 | 开发工程 | vercel、performance、cost | 1.0.0 | 2026-11-29 |
@@ -77,6 +89,8 @@
 | [hyperframes](skills/hyperframes/SKILL.md) | HyperFrames 视频总入口：制作、编辑、动画与渲染视频前必读。 | 内容创作 | hyperframes、video、core | 1.0.0 | 2026-11-29 |
 | [hyperframes-cli](skills/hyperframes-cli/SKILL.md) | HyperFrames CLI：脚手架、检查帧、编辑时间线、预览与渲染。 | 内容创作 | hyperframes、cli、video | 1.0.0 | 2026-11-29 |
 | [hyperframes-registry](skills/hyperframes-registry/SKILL.md) | HyperFrames 组件库：约 450 个现成区块与组件可直接调用。 | 内容创作 | hyperframes、components、blocks | 1.0.0 | 2026-11-29 |
+| [kaikou](skills/kaikou/SKILL.md) | 声音克隆与配音技能：用克隆出的音色把文案念成自然口语，解决克隆声音一开口就像机器念稿的问题。 | 内容创作 | tts、voice-clone、audio、dubbing | 1.0.0 | 2026-11-29 |
+| [kazi](skills/kazi/SKILL.md) | 讲解视频卡字动画技能：让旁白文字与画面卡点对齐，做出字随声走、节奏清晰的讲解动画。 | 内容创作 | video、animation、subtitle、motion | 1.0.0 | 2026-11-29 |
 | [lemo-opuscar](skills/lemo-opuscar/SKILL.md) | 纯代码导演并制作一支短片，按选定风格一次成片。 | 内容创作 | video、code、film | 1.0.0 | 2026-11-29 |
 | [media-use](skills/media-use/SKILL.md) | 为 HyperFrames 视频获取或制作音乐、音效、图片、图标、配音、生成视频等素材，并处理调色与混音。 | 内容创作 | media、video、assets | 1.0.0 | 2026-11-29 |
 | [motion-doctrine](skills/motion-doctrine/SKILL.md) | HyperFrames 动效总纲：任何动画与视频合成前先加载。 | 内容创作 | hyperframes、motion、doctrine | 1.0.0 | 2026-11-29 |
@@ -100,9 +114,20 @@
 | [seam-craft](skills/seam-craft/SKILL.md) | HyperFrames 场景间接缝的渲染正确性规范。 | 内容创作 | hyperframes、seams、render | 1.0.0 | 2026-11-29 |
 | [slack-gif-creator](skills/slack-gif-creator/SKILL.md) | 制作适配 Slack 的动图 GIF 及其工具链。 | 内容创作 | gif、slack、animation | 1.0.0 | 2026-11-29 |
 | [slideshow](skills/slideshow/SKILL.md) | 用 HyperFrames 做可现场演示的幻灯片：分片浮现与节奏控制。 | 内容创作 | hyperframes、slideshow、present | 1.0.0 | 2026-11-29 |
+| [stitch-code-to-design](skills/stitch-code-to-design/SKILL.md) | 从现有前端代码反推 Stitch 设计稿，把已实现的界面还原成可编辑设计。 | 内容创作 | stitch、design、reverse-engineering、ui | 1.0.0 | 2026-11-29 |
+| [stitch-design-md](skills/stitch-design-md/SKILL.md) | 分析 Stitch 项目并合成语义化设计系统，写成 DESIGN.md 作为生成新界面的唯一事实源。 | 内容创作 | stitch、DESIGN.md、design-system、tokens | 1.0.0 | 2026-11-29 |
+| [stitch-enhance-prompt](skills/stitch-enhance-prompt/SKILL.md) | 用专业 UI/UX 术语与关键词库把设计需求改写成更有效的 Stitch 提示词。 | 内容创作 | stitch、prompt、ui-ux、keywords | 1.0.0 | 2026-11-29 |
+| [stitch-extract-design-md](skills/stitch-extract-design-md/SKILL.md) | 从运行中的网站抽取设计系统并输出 DESIGN.md，含 React/Vue/Svelte/Angular 等多栈参考。 | 内容创作 | stitch、design-system、DESIGN.md、extraction | 1.0.0 | 2026-11-29 |
+| [stitch-generate-design](skills/stitch-generate-design/SKILL.md) | 用文字或图片提示生成、修改 Stitch 界面并产出设计变体，含提示词增强与设计映射。 | 内容创作 | stitch、ui-design、prompt、design-tokens | 1.0.0 | 2026-11-29 |
+| [stitch-manage-design-system](skills/stitch-manage-design-system/SKILL.md) | 管理 Stitch 设计系统与设计令牌，维护多屏主题一致性。 | 内容创作 | stitch、design-system、design-tokens、theme | 1.0.0 | 2026-11-29 |
+| [stitch-remotion](skills/stitch-remotion/SKILL.md) | 用 Stitch 界面设计生成 Remotion 视频合成，把走查/walkthrough 做成可渲染视频。 | 内容创作 | stitch、remotion、video、motion | 1.0.0 | 2026-11-29 |
+| [stitch-site-md](skills/stitch-site-md/SKILL.md) | 为站点生成 SITE.md 规格说明，沉淀页面结构与设计约定供后续迭代复用。 | 内容创作 | stitch、SITE.md、spec、site-structure | 1.0.0 | 2026-11-29 |
+| [stitch-stitch-loop](skills/stitch-stitch-loop/SKILL.md) | 多轮迭代式 Stitch 设计流程，用 baton 交接文件串联连续生成与评审。 | 内容创作 | stitch、iteration、workflow、baton | 1.0.0 | 2026-11-29 |
+| [stitch-taste-design](skills/stitch-taste-design/SKILL.md) | 生成带设计品味约束的 DESIGN.md，把审美偏好写成可复用的设计规则。 | 内容创作 | stitch、aesthetics、DESIGN.md、taste | 1.0.0 | 2026-11-29 |
 | [style-sampling](skills/style-sampling/SKILL.md) | 按已验证的视频风格（拼贴讲解、财经等）产出新一集。 | 内容创作 | video、style、series | 1.0.0 | 2026-11-29 |
 | [theme-factory](skills/theme-factory/SKILL.md) | 给 artifact（幻灯片、文档、网页）套用主题样式。 | 内容创作 | theme、styling、artifacts | 1.0.0 | 2026-11-29 |
 | [wireframe-portal-title](skills/wireframe-portal-title/SKILL.md) | 线框传送门炸开、标题穿出的片头动效。 | 内容创作 | hyperframes、motion、title | 1.0.0 | 2026-11-29 |
+| [awesome-code-animation](skills/awesome-code-animation/SKILL.md) | 代码动画画风图鉴：按 17+ 种画风索引 485 个用代码做动画/做 MV 的开源项目，附画风、语言、活跃度等结构化数据与检索脚本。 | 研究调研 | awesome-list、animation、index、creative-coding | 1.0.0 | 2026-11-29 |
 | [company-research](skills/company-research/SKILL.md) | 用 Exa 做公司与市场调研：竞品、融资、市场规模与趋势。 | 研究调研 | research、company、market | 1.0.0 | 2026-11-29 |
 | [elon-musk-perspective](skills/elon-musk-perspective/SKILL.md) | 用马斯克的思维框架审视问题：第一性原理拆成本、质疑行业默认假设、评估物理可行性。 | 研究调研 | thinking、first-principles、framework | 1.0.0 | 2026-11-29 |
 | [exa-contents](skills/exa-contents/SKILL.md) | 直接用 cURL / 原生 HTTP 调用 Exa Contents 提取网页正文内容。 | 研究调研 | exa、api、web | 1.0.0 | 2026-11-29 |
@@ -151,6 +176,10 @@
 
 - **agent-browser**：浏览器自动化 CLI：打开网页、填表、点击、截图、抓数据、测试 Web 应用，适合需要程序化操作网页的任务。 ｜ 标签：browser、automation、cli
 - **amap-jsapi-skill**：高德地图 JSAPI v2.0（WebGL）开发指导：地图生命周期、安全密钥配置、3D 视图、覆盖物与 LBS 服务集成。 ｜ 标签：map、amap、jsapi、frontend
+- **archify**：把架构、工作流、时序、数据流、生命周期、ERD、类图、树图、时间线、瀑布图等关系画成可交互单文件 HTML，带明暗主题并可导出 PNG/SVG/WebM。 ｜ 标签：diagram、architecture、html、visualization
+- **archify-pr**：用可视化架构图、流程图、时序图讲解分支改动与 GitHub PR / GitLab MR 变更。 ｜ 标签：diagram、pull-request、code-review、git
+- **archify-review**：从价值、成本与影响三个角度审查 Archify 的 issue、PR 与代码，支撑有据可依的维护决策（仓库内部维护技能）。 ｜ 标签：review、triage、maintenance、archify
+- **archify-tuning**：用生成实验与 trace 评估提升 Archify 的出图准确度、视觉质量与编写速度（仓库内部维护技能）。 ｜ 标签：evaluation、trace、diagram-quality、archify
 - **baidu-ai-map**：百度地图 Agent Plan：无需自建开发者应用，直接调用 AI 地点检索、路线规划等地图能力。 ｜ 标签：map、baidu、agent、lbs
 - **build-with-exa**：用 Exa API 搭建应用与 Agent：搜索、内容提取、线索生成等能力集成。 ｜ 标签：exa、api、agent
 - **cherry-browser**：控制用户可见的 Agent 浏览器：导航、点击、输入、滚动与截图。 ｜ 标签：browser、automation、agent
@@ -162,6 +191,14 @@
 - **find-skills**：技能发现与安装：当用户问「有没有能做 X 的技能」时，在技能生态里检索并安装合适的技能。 ｜ 标签：skills、discovery、install
 - **frontend-design**：新界面前端视觉设计指引：做出有辨识度、不套模板的设计。 ｜ 标签：frontend、design、ui
 - **mcp-builder**：编写高质量 MCP（Model Context Protocol）服务端的指南。 ｜ 标签：mcp、server、protocol
+- **simplify-codebase**：代码简化审计与授权范围内的复杂度回收：基于证据删除死代码、重复状态、冗余 API/分层与过度设计。 ｜ 标签：refactoring、dead-code、complexity、audit
+- **stitch-extract-static-html**：抽取静态 HTML 的结构与样式快照，用于设计还原与改动前后比对。 ｜ 标签：stitch、html、snapshot、css
+- **stitch-react-components**：把 Stitch 设计稿转成模块化 Vite + React 组件，或同步更新既有组件以对齐最新设计，含 AST 校验。 ｜ 标签：stitch、react、vite、frontend
+- **stitch-react-native**：把 Stitch 设计稿转成 React Native 组件，复用设计系统令牌对齐移动端样式。 ｜ 标签：stitch、react-native、mobile、frontend
+- **stitch-react-vite-dashboard**：按 Stitch 设计稿搭建 React + Vite 仪表盘页面结构。 ｜ 标签：stitch、react、dashboard、vite
+- **stitch-shadcn-ui**：把 Stitch 设计落地为 shadcn/ui 组件，含组件目录、定制与迁移指引及 Tailwind v4 校验。 ｜ 标签：stitch、shadcn-ui、tailwind、frontend
+- **stitch-upload-to-stitch**：把本地设计资源与素材上传到 Stitch 项目。 ｜ 标签：stitch、upload、assets、mcp
+- **test-value**：测试价值审计：改善慢、不稳定、冗余或脆弱测试的反馈成本，并辅助实现期挑选该写哪些测试。 ｜ 标签：testing、flaky-tests、audit、feedback-cost
 - **vercel-cli-with-tokens**：用 token 鉴权在 Vercel 上部署与管理项目。 ｜ 标签：vercel、cli、deploy
 - **vercel-composition-patterns**：可扩展的 React 组合模式，用于重构组件。 ｜ 标签：react、patterns、refactor
 - **vercel-optimize**：已部署 Vercel 项目的成本与性能优化。 ｜ 标签：vercel、performance、cost
@@ -200,6 +237,8 @@
 - **hyperframes**：HyperFrames 视频总入口：制作、编辑、动画与渲染视频前必读。 ｜ 标签：hyperframes、video、core
 - **hyperframes-cli**：HyperFrames CLI：脚手架、检查帧、编辑时间线、预览与渲染。 ｜ 标签：hyperframes、cli、video
 - **hyperframes-registry**：HyperFrames 组件库：约 450 个现成区块与组件可直接调用。 ｜ 标签：hyperframes、components、blocks
+- **kaikou**：声音克隆与配音技能：用克隆出的音色把文案念成自然口语，解决克隆声音一开口就像机器念稿的问题。 ｜ 标签：tts、voice-clone、audio、dubbing
+- **kazi**：讲解视频卡字动画技能：让旁白文字与画面卡点对齐，做出字随声走、节奏清晰的讲解动画。 ｜ 标签：video、animation、subtitle、motion
 - **lemo-opuscar**：纯代码导演并制作一支短片，按选定风格一次成片。 ｜ 标签：video、code、film
 - **media-use**：为 HyperFrames 视频获取或制作音乐、音效、图片、图标、配音、生成视频等素材，并处理调色与混音。 ｜ 标签：media、video、assets
 - **motion-doctrine**：HyperFrames 动效总纲：任何动画与视频合成前先加载。 ｜ 标签：hyperframes、motion、doctrine
@@ -223,12 +262,23 @@
 - **seam-craft**：HyperFrames 场景间接缝的渲染正确性规范。 ｜ 标签：hyperframes、seams、render
 - **slack-gif-creator**：制作适配 Slack 的动图 GIF 及其工具链。 ｜ 标签：gif、slack、animation
 - **slideshow**：用 HyperFrames 做可现场演示的幻灯片：分片浮现与节奏控制。 ｜ 标签：hyperframes、slideshow、present
+- **stitch-code-to-design**：从现有前端代码反推 Stitch 设计稿，把已实现的界面还原成可编辑设计。 ｜ 标签：stitch、design、reverse-engineering、ui
+- **stitch-design-md**：分析 Stitch 项目并合成语义化设计系统，写成 DESIGN.md 作为生成新界面的唯一事实源。 ｜ 标签：stitch、DESIGN.md、design-system、tokens
+- **stitch-enhance-prompt**：用专业 UI/UX 术语与关键词库把设计需求改写成更有效的 Stitch 提示词。 ｜ 标签：stitch、prompt、ui-ux、keywords
+- **stitch-extract-design-md**：从运行中的网站抽取设计系统并输出 DESIGN.md，含 React/Vue/Svelte/Angular 等多栈参考。 ｜ 标签：stitch、design-system、DESIGN.md、extraction
+- **stitch-generate-design**：用文字或图片提示生成、修改 Stitch 界面并产出设计变体，含提示词增强与设计映射。 ｜ 标签：stitch、ui-design、prompt、design-tokens
+- **stitch-manage-design-system**：管理 Stitch 设计系统与设计令牌，维护多屏主题一致性。 ｜ 标签：stitch、design-system、design-tokens、theme
+- **stitch-remotion**：用 Stitch 界面设计生成 Remotion 视频合成，把走查/walkthrough 做成可渲染视频。 ｜ 标签：stitch、remotion、video、motion
+- **stitch-site-md**：为站点生成 SITE.md 规格说明，沉淀页面结构与设计约定供后续迭代复用。 ｜ 标签：stitch、SITE.md、spec、site-structure
+- **stitch-stitch-loop**：多轮迭代式 Stitch 设计流程，用 baton 交接文件串联连续生成与评审。 ｜ 标签：stitch、iteration、workflow、baton
+- **stitch-taste-design**：生成带设计品味约束的 DESIGN.md，把审美偏好写成可复用的设计规则。 ｜ 标签：stitch、aesthetics、DESIGN.md、taste
 - **style-sampling**：按已验证的视频风格（拼贴讲解、财经等）产出新一集。 ｜ 标签：video、style、series
 - **theme-factory**：给 artifact（幻灯片、文档、网页）套用主题样式。 ｜ 标签：theme、styling、artifacts
 - **wireframe-portal-title**：线框传送门炸开、标题穿出的片头动效。 ｜ 标签：hyperframes、motion、title
 
 ### 研究调研（`research`）
 
+- **awesome-code-animation**：代码动画画风图鉴：按 17+ 种画风索引 485 个用代码做动画/做 MV 的开源项目，附画风、语言、活跃度等结构化数据与检索脚本。 ｜ 标签：awesome-list、animation、index、creative-coding
 - **company-research**：用 Exa 做公司与市场调研：竞品、融资、市场规模与趋势。 ｜ 标签：research、company、market
 - **elon-musk-perspective**：用马斯克的思维框架审视问题：第一性原理拆成本、质疑行业默认假设、评估物理可行性。 ｜ 标签：thinking、first-principles、framework
 - **exa-contents**：直接用 cURL / 原生 HTTP 调用 Exa Contents 提取网页正文内容。 ｜ 标签：exa、api、web

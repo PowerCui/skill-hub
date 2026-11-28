@@ -55,14 +55,14 @@ skill-hub/
 
 | 分类 | 数量 | 代表场景 |
 | --- | --- | --- |
-| 内容创作 | 45 | 视频动效与剪辑（HyperFrames / Remotion）、PPT、设计视觉 |
-| 开发工程 | 22 | 前端与 React 规范、Vercel 部署、MCP 与 API 接入、浏览器自动化 |
+| 内容创作 | 57 | 视频动效与剪辑（HyperFrames / Remotion / Remotion Skills）、PPT、设计视觉、配音与 Stitch 设计流程 |
+| 开发工程 | 34 | 前端与 React 规范、Vercel 部署、MCP 与 API 接入、浏览器自动化、架构图与代码简化 |
 | 效率办公 | 12 | 每日回顾与站会、Office/PDF 处理、邮件与文档写作 |
 | 系统自动化 | 9 | 游戏性能优化、Windows 磁盘清理、技能创作与安全审查、magpie 运维 |
 | 生活服务 | 9 | 旅行规划、游戏福利与战绩、天气、志愿填报、微信读书、B 站 |
-| 研究调研 | 8 | 跨平台舆情、公司市场调研、Exa 检索、新闻资讯、思维框架视角 |
+| 研究调研 | 9 | 跨平台舆情、公司市场调研、Exa 检索、新闻资讯、思维框架视角、代码动画图鉴 |
 | 数据处理 | 4 | 行情数据、图谱与进阶分析、表格处理 |
-| **合计** | **109** | — |
+| **合计** | **134** | — |
 
 #### 核心技能（自建 / 精选，26）
 
@@ -90,6 +90,17 @@ skill-hub/
 - **其他**：`windows-disk-doctor`、`bilibili-cli`、`agently-mail`、`algorithmic-art`、`canvas-design`、`brand-guidelines`、`theme-factory`、`slack-gif-creator`、`figma`、`design-mobile-apps`、`expo-examples`
 
 未收录：`find-skills`（仓库已有自建版本）、`registry-pinned-command` 与 `template-skill`（原为空壳/模板占位）。
+
+#### 外部开源技能收编（25，2026-11-29）
+
+按「SKILL.md 规范化 + 配套文件完整搬运」规则收编的公开仓库技能，来源见 `sources/subscriptions.yaml`。
+
+- **开口 Kaikou**（[syydaniel/kaikou](https://github.com/syydaniel/kaikou)，MIT，1 个）：`kaikou` —— 声音克隆配音流程，解决克隆音色一开口就像念稿的问题
+- **卡字 Kazi**（[syydaniel/kazi](https://github.com/syydaniel/kazi)，MIT，1 个）：`kazi` —— 讲解视频旁白与画面卡点对齐的卡字动画
+- **代码画风图鉴**（[syydaniel/awesome-code-animation](https://github.com/syydaniel/awesome-code-animation)，MIT，1 个）：`awesome-code-animation` —— 按画风索引 485 个代码动画开源项目，附带 `data/` 结构化数据与检索脚本
+- **Stitch Skills**（[google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills)，Apache-2.0，16 个）：`stitch-*` —— 设计 / 构建 / 工具三包，覆盖 react-components、react-native、react-vite-dashboard、remotion、shadcn-ui、code-to-design、extract-design-md、extract-static-html、generate-design、manage-design-system、upload-to-stitch、design-md、enhance-prompt、site-md、stitch-loop、taste-design。注：需先配好 Stitch MCP；原仓库标注「非谷歌官方支持产品」，按第三方开源项目看待
+- **Archify**（[tt-a1i/archify](https://github.com/tt-a1i/archify)，MIT，6 个）：`archify`（十类关系图 → 可交互单文件 HTML）、`archify-pr`（PR/MR 可视化讲解），以及仓库内部维护技能 `archify-review`、`archify-tuning`、`simplify-codebase`、`test-value`
+
 
 ---
 
@@ -150,7 +161,7 @@ Copy-Item -Recurse -Force ".\skills\daily-standup" $dst
 | 人工筛选后收编 | 不自动镜像第三方仓库 |
 | 单仓库、单分支、直接提交 | 不做权限体系与多人审阅流 |
 
-规模建议：10~50 个技能时这套结构最舒服；当前 109 个，索引表已明显变长，再扩容前建议先升级到方案 B（自动化元数据抽取 + 质量评分 + 安全分级）。
+规模建议：10~50 个技能时这套结构最舒服；当前 134 个，索引表已明显变长，再扩容前建议先升级到方案 B（自动化元数据抽取 + 质量评分 + 安全分级）。
 
 ---
 

@@ -155,3 +155,28 @@ sources:
 #    status: watching
 #    note: <关注理由 / 这个源擅长什么>
 #    picked: []
+  - name: syydaniel/kaikou
+    url: https://github.com/syydaniel/kaikou
+    type: github-repo
+    status: picked
+    note: 开口 Kaikou，声音克隆配音流程（MIT）；已收编为 skills/kaikou，配套 docs/ tools/ 完整搬运
+  - name: syydaniel/kazi
+    url: https://github.com/syydaniel/kazi
+    type: github-repo
+    status: picked
+    note: 卡字 Kazi，讲解视频卡点卡字动画（MIT）；已收编为 skills/kazi，配套 bench/ docs/ starter/ tools/ 完整搬运
+  - name: syydaniel/awesome-code-animation
+    url: https://github.com/syydaniel/awesome-code-animation
+    type: github-repo
+    status: picked
+    note: 代码画风图鉴，485 个代码动画项目按画风索引（MIT）；已收编并补写 SKILL.md 检索说明，data/ docs/ assets/ scripts/ site/ 完整搬运
+  - name: google-labs-code/stitch-skills
+    url: https://github.com/google-labs-code/stitch-skills
+    type: github-repo
+    status: picked
+    note: Google Labs 官方开源 Stitch 技能集 16 个（Apache-2.0），分设计/构建/工具三包；已全部收编为 stitch-* 前缀目录。需先配 Stitch MCP，第三方目录标注「非谷歌官方支持产品」
+  - name: tt-a1i/archify
+    url: https://github.com/tt-a1i/archify
+    type: github-repo
+    status: picked
+    note: Archify 会画图的 Agent Skill（MIT），收编 archify、archify-pr 及内部维护技能 archify-review、archify-tuning、simplify-codebase、test-value；主技能 600 文件（modules/ renderers/ examples/ 等）完整搬运
