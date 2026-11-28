@@ -14,10 +14,10 @@
 
 | 技能 | 说明 | 分类 | 标签 | 版本 | 更新 |
 | --- | --- | --- | --- | --- | --- |
-| [daily-standup](skills/daily-standup/SKILL.md) | 把零散的工作进展整理成站会发言稿。当用户说「写个站会」「今天站会说什么」「汇报下昨天干了啥」「standup」时使用。 | 效率办公 | standup、report、daily、summary | 0.1.0 | 2026-11-28 |
+| [daily-standup](skills/daily-standup/SKILL.md) | 根据昨日进展、今日计划与阻塞项，生成一份结构化、可直接粘贴发送的每日站会发言稿。当用户说「写站会」「站会发言稿」「daily standup」「今天站会说什么」时使用。 | 效率办公 | standup、站会、日报、协作 | 1.0.0 | 2026-11-28 |
 
 ## 按分类查看
 
 ### 效率办公（`productivity`）
 
-- **daily-standup**：把零散的工作进展整理成站会发言稿。当用户说「写个站会」「今天站会说什么」「汇报下昨天干了啥」「standup」时使用。 ｜ 标签：standup、report、daily、summary
+- **daily-standup**：根据昨日进展、今日计划与阻塞项，生成一份结构化、可直接粘贴发送的每日站会发言稿。当用户说「写站会」「站会发言稿」「daily standup」「今天站会说什么」时使用。 ｜ 标签：standup、站会、日报、协作

@@ -1,3 +1,4 @@
+
 # 收录规范
 
 本仓库只做一件事：**把技能用统一格式存好、能被检索、能直接被 Agent 加载**。所以规范很窄，但必须守。
@@ -15,7 +16,7 @@ skills/<skill-name>/assets/       # 可选：模板、图片等静态资源
 
 - `<skill-name>` 用 kebab-case，全小写，单词间用 `-`
 - 必须与 `SKILL.md` frontmatter 中的 `name` 完全一致
-- 以 `_` 开头的目录（如 `_template`）会被索引脚本跳过
+- 新建技能从 `templates/SKILL.md` 复制；`skills/` 下只放真实技能，以 `_` 开头的目录会被索引脚本跳过
 
 ---
 
@@ -83,7 +84,7 @@ source_url: ""
 
 ```bash
 # 1. 复制模板
-cp -r skills/_template skills/my-new-skill
+mkdir -p skills/my-new-skill && cp templates/SKILL.md skills/my-new-skill/
 
 # 2. 写 SKILL.md（照上面规范）
 
@@ -105,3 +106,4 @@ git commit -m "feat: 新增 my-new-skill"
 - 外部技能必须改写后再收：删掉与本机环境无关的部分，标注 `source_url`
 - 含密钥、token、个人隐私内容的技能**禁止入库**
 - 依赖特定软件版本的技能，在正文里写清版本前提
+*（内容由AI生成，仅供参考）*

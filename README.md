@@ -1,6 +1,18 @@
+
 # Skill Hub · 我的 Agent 技能清单
 
-一个**轻量级个人 Skill 仓库**：集中存放、索引、订阅和维护各类 Agent Skill。不做注册中心、不跑 CI 评分，只用「文件夹 + 一张索引表」把技能管起来。
+[![License](https://img.shields.io/github/license/PowerCui/skill-hub?color=blue)](LICENSE)
+[![Skills](https://img.shields.io/github/directory-file-count/PowerCui/skill-hub/skills?type=dir&label=skills&color=2ea44f)](SKILLS_INDEX.md)
+[![Last Update](https://img.shields.io/github/last-commit/PowerCui/skill-hub?label=last%20update)](https://github.com/PowerCui/skill-hub/commits/master)
+[![Stars](https://img.shields.io/github/stars/PowerCui/skill-hub?style=social)](https://github.com/PowerCui/skill-hub/stargazers)
+
+![Agent Skill](https://img.shields.io/badge/agent-skill-6f42c1)
+![MCP](https://img.shields.io/badge/MCP-ready-1f6feb)
+![中文](https://img.shields.io/badge/lang-%E4%B8%AD%E6%96%87-red)
+![轻量](https://img.shields.io/badge/plan-A%20lightweight-lightgrey)
+
+> 一个**轻量级个人 Skill 仓库**：集中存放、索引、订阅和维护各类 Agent Skill。
+> 不做注册中心、不跑 CI 评分，只用「文件夹 + 一张索引表」把技能管起来。
 
 ---
 
@@ -23,10 +35,10 @@ skill-hub/
 ├── LICENSE                      # MIT
 ├── .gitignore
 ├── skills/                      # 所有技能本体，一个技能一个文件夹
-│   ├── _template/               # 新建技能的模板（不会被索引）
-│   │   └── SKILL.md
 │   └── daily-standup/           # 示例技能
 │       └── SKILL.md
+├── templates/
+│   └── SKILL.md                 # 新建技能的模板
 ├── scripts/
 │   └── build_index.py           # 扫描 skills/ → 重新生成 SKILLS_INDEX.md
 └── sources/
@@ -40,7 +52,8 @@ skill-hub/
 ### 3.1 新增一个技能
 
 ```bash
-cp -r skills/_template skills/<your-skill-name>
+mkdir -p skills/<your-skill-name>
+cp templates/SKILL.md skills/<your-skill-name>/SKILL.md
 # 编辑 skills/<your-skill-name>/SKILL.md
 python scripts/build_index.py
 ```
@@ -105,3 +118,4 @@ Copy-Item -Recurse -Force ".\skills\daily-standup" $dst
 ## License
 
 MIT
+*（内容由AI生成，仅供参考）*

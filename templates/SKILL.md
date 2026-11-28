@@ -1,11 +1,10 @@
 ---
-name: _template
-description: 技能模板。复制此目录后改名，并在此处写清「做什么 + 什么场景触发使用」，触发词要具体。
+name: your-skill-name
+description: 技能模板。复制到 skills/<your-skill-name>/ 后必须改写 name 与本字段，说清「做什么 + 什么场景触发」。触发词要具体，便于 Agent 判断何时加载。
 category: productivity
 tags: [template]
 version: 0.1.0
-author: ""
-source_url: ""
+author: your-name
 license: MIT
 ---
 
@@ -56,3 +55,4 @@ license: MIT
 **用户输入**：……
 
 **预期输出**：……
+*（内容由AI生成，仅供参考）*

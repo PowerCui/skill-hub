@@ -33,6 +33,14 @@ CATEGORY_LABEL = {
 }
 
 
+AIGC_RE = re.compile(r"^---[ \t]*\r?\n(AIGC:[ \t]*\r?\n(?:[ \t]+.*\r?\n)+)---[ \t]*(?:\r?\n|$)")
+
+
+def strip_aigc(text):
+    """剥掉平台自动写入的 AIGC 标识块，避免挡住真正的技能 frontmatter。"""
+    return AIGC_RE.sub("", text, count=1)
+
+
 def parse_frontmatter(text):
     """极简 YAML frontmatter 解析：只支持一层 key: value、行内列表 [a, b]、块级列表 - a。"""
     meta = {}
@@ -108,7 +116,7 @@ def collect():
             problems.append(f"{d.name}/ 缺少 SKILL.md，已跳过")
             continue
 
-        text = md.read_text(encoding="utf-8", errors="replace")
+        text = strip_aigc(md.read_text(encoding="utf-8", errors="replace"))
         meta, _ = parse_frontmatter(text)
 
         missing = [f for f in REQUIRED_FIELDS if not as_str(meta.get(f))]

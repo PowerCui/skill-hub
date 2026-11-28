@@ -1,11 +1,10 @@
 ---
 name: daily-standup
-description: 把零散的工作进展整理成站会发言稿。当用户说「写个站会」「今天站会说什么」「汇报下昨天干了啥」「standup」时使用。
+description: 根据昨日进展、今日计划与阻塞项，生成一份结构化、可直接粘贴发送的每日站会发言稿。当用户说「写站会」「站会发言稿」「daily standup」「今天站会说什么」时使用。
 category: productivity
-tags: [standup, report, daily, summary]
-version: 0.1.0
-author: ""
-source_url: ""
+tags: [standup, 站会, 日报, 协作]
+version: 1.0.0
+author: PowerCui
 license: MIT
 ---
 
@@ -75,3 +74,4 @@ license: MIT
 **阻塞 / 需要协助**
 - 压测环境未就绪，需确认资源申请进度
 ```
+*（内容由AI生成，仅供参考）*
