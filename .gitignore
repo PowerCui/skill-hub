@@ -17,4 +17,4 @@ venv/
 *.bak
 *.log
 _draft/
-vendor/
+/vendor/

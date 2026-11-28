@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 7d9994c999f82a0297c74aed88754164_de7fab78eb4811f1b13a525400de85a5
-    ReservedCode1: 4pW4e2rFnFswjSrXiXJlF8cQQDIv7fyJuzLi752NqP26uUVCzGRaqNnlgmvuei1xCcNyXG4tRbCdGTKM4Wj+VYIt875xBFz0ZFIKvmzPr5zpho563fLW0iS3NVFPjbA+V4RNtTczchAu4WaHQ0CAL1xv0NQ5Iz1e1K++F2+yLNBwwLADk/t2+TyjmYQ=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 7d9994c999f82a0297c74aed88754164_de7fab78eb4811f1b13a525400de85a5
-    ReservedCode2: 4pW4e2rFnFswjSrXiXJlF8cQQDIv7fyJuzLi752NqP26uUVCzGRaqNnlgmvuei1xCcNyXG4tRbCdGTKM4Wj+VYIt875xBFz0ZFIKvmzPr5zpho563fLW0iS3NVFPjbA+V4RNtTczchAu4WaHQ0CAL1xv0NQ5Iz1e1K++F2+yLNBwwLADk/t2+TyjmYQ=
----
-
 # Skill Hub · 我的 Agent 技能清单
 
 [![License](https://img.shields.io/github/license/PowerCui/skill-hub?color=blue)](LICENSE)
@@ -45,8 +34,13 @@ skill-hub/
 ├── LICENSE                      # MIT
 ├── .gitignore
 ├── skills/                      # 所有技能本体，一个技能一个文件夹
-│   └── daily-standup/           # 示例技能
-│       └── SKILL.md
+│   ├── daily-standup/           # 示例技能
+│   │   └── SKILL.md
+│   └── docx/                    # 带配套资源的技能（完整搬运）
+│       ├── SKILL.md             #   技能正文与 frontmatter
+│       ├── references/          #   参考资料、规范文档
+│       ├── scripts/             #   可执行脚本
+│       └── assets/              #   模板、字体、图片等资源
 ├── templates/
 │   └── SKILL.md                 # 新建技能的模板
 ├── scripts/
@@ -113,6 +107,8 @@ python scripts/build_index.py
 要求：
 - 文件夹名用 **kebab-case**，与 frontmatter 的 `name` 保持一致
 - `description` 必须写清「做什么 + 什么时候该用」，这是触发匹配的唯一依据
+- **配套文件必须完整搬运**：技能若带 `references/`、`scripts/`、`assets/`、`examples/` 等目录，需连同目录结构一起复制，否则 SKILL.md 里指向这些路径的说明会失效、脚本也跑不起来
+- 从外部技能库收编时，只规范化 `SKILL.md` 的 frontmatter，其余配套文件原样保留
 
 ### 3.2 重新生成索引
 
@@ -170,4 +166,3 @@ Copy-Item -Recurse -Force ".\skills\daily-standup" $dst
 ## License
 
 MIT
-*（内容由AI生成，仅供参考）*

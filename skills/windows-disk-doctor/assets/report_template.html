@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>C 盘空间分析与清理清单</title>
+<style>
+  :root { --green:#2e7d32; --yellow:#f9a825; --red:#c62828; --bg:#fafafa; --card:#fff; --text:#222; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); margin:0; padding:24px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .sub { color:#888; font-size:13px; margin-bottom:16px; }
+  .overview { display:flex; gap:16px; margin:16px 0; }
+  .stat { background:var(--card); border-radius:10px; padding:16px; flex:1; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .stat .v { font-size:26px; font-weight:700; }
+  .stat .l { color:#666; font-size:13px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+  .col { background:var(--card); border-radius:10px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .col h2 { font-size:15px; margin-top:0; }
+  .col.green { border-top:4px solid var(--green); }
+  .col.yellow { border-top:4px solid var(--yellow); }
+  .col.red { border-top:4px solid var(--red); }
+  .item { padding:8px 0; border-bottom:1px solid #eee; font-size:13px; line-height:1.5; }
+  .item:last-child { border-bottom:none; }
+  .item .sz { float:right; color:#888; margin-left:8px; }
+  .note { background:#fff8e1; border-left:4px solid var(--yellow); padding:12px 16px; border-radius:6px; margin-top:16px; font-size:13px; line-height:1.6; }
+  .empty { color:#aaa; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>C 盘空间分析与清理清单</h1>
+  <div class="sub">{{SCAN_TIME}}</div>
+  <div class="overview">
+    <div class="stat"><div class="v">{{TOTAL_GB}} GB</div><div class="l">总容量</div></div>
+    <div class="stat"><div class="v">{{FREE_MB}} MB</div><div class="l">可用空间</div></div>
+    <div class="stat"><div class="v">{{FREE_PCT}}%</div><div class="l">可用占比</div></div>
+  </div>
+  <div class="cols">
+    <div class="col green"><h2>🟢 可安全清理</h2>{{GREEN_ITEMS}}</div>
+    <div class="col yellow"><h2>🟡 需确认后清理</h2>{{YELLOW_ITEMS}}</div>
+    <div class="col red"><h2>🔴 禁止手动删除</h2>{{RED_ITEMS}}</div>
+  </div>
+  <div class="note">🟢 绿色可安全清理（删后系统自动重建）；🟡 黄色需你逐条确认后再删；🔴 红色为系统关键文件，严禁手动删除。任何删除都会先列出完整路径与大小供你确认。</div>
+</div>
+</body>
+</html>
