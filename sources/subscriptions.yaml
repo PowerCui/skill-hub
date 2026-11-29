@@ -180,3 +180,13 @@ sources:
     type: github-repo
     status: picked
     note: Archify 会画图的 Agent Skill（MIT），收编 archify、archify-pr 及内部维护技能 archify-review、archify-tuning、simplify-codebase、test-value；主技能 600 文件（modules/ renderers/ examples/ 等）完整搬运
+
+  - name: 阿祖不看 TVC（thePlannerIvan）
+    url: https://b23.tv/kdXiIEE
+    type: website
+    status: picked
+    note: B 站视频《Skill 更好用的秘诀：设计一个好的交互》分享的三个交互式工作台技能，作者阿祖不看 TVC，仓库 github.com/thePlannerIvan。三者均为 AGPL-3.0-only，各自目录内保留 LICENSE / NOTICE / TRADEMARK 原样。配套 references/ scripts/ assets/ evals/ 完整搬运。公共模组 planners-review-core、planners-source-index、planners-fact-check、planners-report-kit 独立发布，运行时由技能适配器按需自动安装，不随本仓库分发
+    picked:
+      - editor
+      - video-craft
+      - planners-ppt-hell

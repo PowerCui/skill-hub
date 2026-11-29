@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+venv/
+env/
+*.log
+_internal/
+output/
+outputs/
+dist/
+build/
+*.pptx
+*.key
+.env
+.env.*
+
+# 发布过的旧模板包（本机回滚用，不进库也不推 GitHub）
+assets/template_library/.history/

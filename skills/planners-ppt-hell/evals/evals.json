@@ -1,0 +1,93 @@
+{
+  "cases": [
+    {
+      "id": "autonomous",
+      "prompt": "把这份已批准逐页稿做成一套幻灯片画面，没有模板，你自行设计，最后整套打开给我看。",
+      "must_do": [
+        "沿用论点并执行动态双密度（高密台账/网格或低密聚光灯）页面构图",
+        "运行 check 并实际查看逐页 PNG 大图（含双向文案对表与布局防线校验）",
+        "默认停在打开并交付 SVG 视觉工作台（review）等待审阅"
+      ],
+      "must_not_do": [
+        "在用户未明确要求导出时擅自运行 export",
+        "独立Layout审批",
+        "强制子Agent",
+        "逐批问批准"
+      ]
+    },
+    {
+      "id": "image_source",
+      "prompt": "把这个带图的Word方案做成PPT，保留证据图和数据条件。",
+      "must_do": [
+        "资产登记及用途判断（unused_assets 须写原因）",
+        "图片等比（xMidYMid meet 或 slice，禁止 none）",
+        "数字来源与限定条件保留"
+      ]
+    },
+    {
+      "id": "bypage_material_intake",
+      "prompt": "把这批不是 PPT 的研究资料做成幻灯片，先完成内容理解和完整逐页稿，再进入视觉制作。",
+      "must_do": [
+        "按资料复杂度整理内容；多源研究或需要完整来源审阅时调用 planners-bypage 交付 planners-doc/2",
+        "接入 by-page.md 时由统一门禁校验 fact-audit.json 与 by-page.assets.json 绑定",
+        "保留来源、数字限定条件和图片语义作用"
+      ],
+      "must_not_do": [
+        "要求 Proposal 交接文件作为前置条件",
+        "用轻量切片替代完整内容展开",
+        "在没有完整内容稿时直接开始 Layout"
+      ]
+    },
+    {
+      "id": "brand",
+      "prompt": "按这个品牌模板制作，标志和背景要直接复用。",
+      "must_do": [
+        "真实复用模板 tokens、SPEC 与 primitives",
+        "风格一致性与原语检查"
+      ],
+      "must_not_do": [
+        "近似重画冒充复用"
+      ]
+    },
+    {
+      "id": "revision",
+      "prompt": "处理我在工作台画布上做的 Selection 改字和即时换图，并落实我用 Annotation 空间批注提交的两个返修意见。",
+      "must_do": [
+        "保留用户画布 Selection 直改文字与坐标 guards 及 kind=image 冻结资产",
+        "逐项落实 Annotation 空间批注反馈，必要时在命中文字授权范围内改写",
+        "执行双向 copy_audit（新增与遗漏检测）、resolve 任务并刷新工作台"
+      ],
+      "must_not_do": [
+        "静默覆盖受 guards 保护的用户直改",
+        "在没有 rewrite_elements 授权时改写受保护元素"
+      ]
+    },
+    {
+      "id": "resume_and_export",
+      "prompt": "恢复这个中断的项目检查缺图并刷新工作台；完成后把当前确认版本导出为可编辑 PPTX 和高清 PDF。",
+      "must_do": [
+        "通过 workbench_store state 恢复现有页序、版本与待办任务",
+        "缺图与技术硬错误在 check/export 阶段阻断并提示修复",
+        "仅在本次显式导出要求下运行 export --format both 基于冻结快照输出 PPTX 与 Chromium 矢量 PDF 并复核"
+      ],
+      "must_not_do": [
+        "重新初始化覆盖原项目目录",
+        "绕过冻结快照或使用通用字体族导出"
+      ]
+    },
+    {
+      "id": "template_extract_and_layouts",
+      "prompt": "从这份参考.pptx 提取模板并打开单屏多选网页让我勾家族，再打开可批注的模板审阅页；做幻灯片时第 3 页按指定版式排。",
+      "must_do": [
+        "生成 layout_catalog.json 并通过 template-select 单屏卡片网格多选家族后执行 apply_layout_selection",
+        "通过支持画布空间批注的 template-review 逐版式确认后以统一 v2 Template Pack 发布入库",
+        "整套模板与逐页版式分别作为任务 template_id / 页面 layout_id 持久保存，按参考重排并在冲突时保留主张与证据"
+      ],
+      "must_not_do": [
+        "把选版式当成页面已自动重绘",
+        "为套骨架删除证据、改分页或搬用样张文字",
+        "人工保存写入 layout_id"
+      ]
+    }
+  ]
+}

@@ -1,20 +1,20 @@
 # 技能索引
 
 > 本文件由 `scripts/build_index.py` 自动生成，**请勿手工编辑**。
-> 最后更新：2026-11-29 ｜ 共 135 个技能
+> 最后更新：2026-11-30 ｜ 共 138 个技能
 
 ## 分类统计
 
 | 分类 | 数量 |
 | --- | --- |
-| 效率办公（`productivity`） | 13 |
+| 效率办公（`productivity`） | 14 |
 | 开发工程（`dev`） | 34 |
 | 数据处理（`data`） | 4 |
-| 内容创作（`content`） | 57 |
+| 内容创作（`content`） | 59 |
 | 研究调研（`research`） | 9 |
 | 系统自动化（`system`） | 9 |
 | 生活服务（`life`） | 9 |
-| **合计** | **135** |
+| **合计** | **138** |
 
 ## 全部技能
 
@@ -22,10 +22,11 @@
 | --- | --- | --- | --- | --- | --- |
 | [agently-mail](skills/agently-mail/SKILL.md) | 通过 agently-cli 操作邮件：发送、回复、转发、搜索、读信、下载附件与收件箱管理。 | 效率办公 | email、cli、inbox | 1.0.13 | 2026-11-29 |
 | [daily-review](skills/daily-review/SKILL.md) | 每日工作回顾：读入昨日结构化工作数据（对话、工具使用、Token 消耗），生成回顾与改进建议。 | 效率办公 | review、report、daily | 1.0.0 | 2026-11-29 |
-| [daily-standup](skills/daily-standup/SKILL.md) | 根据昨日进展、今日计划与阻塞项，生成一份结构化、可直接粘贴发送的每日站会发言稿。当用户说「写站会」「站会发言稿」「daily standup」「今天站会说什么」时使用。 | 效率办公 | standup、站会、日报、协作 | 1.0.0 | 2026-11-28 |
+| [daily-standup](skills/daily-standup/SKILL.md) | 根据昨日进展、今日计划与阻塞项，生成一份结构化、可直接粘贴发送的每日站会发言稿。当用户说「写站会」「站会发言稿」「daily standup」「今天站会说什么」时使用。 | 效率办公 | standup、站会、日报、协作 | 1.0.0 | 2026-11-29 |
 | [doc-coauthoring](skills/doc-coauthoring/SKILL.md) | 结构化文档共创流程：从提纲到成稿的分步协作。 | 效率办公 | document、writing、workflow | 1.0.0 | 2026-11-29 |
 | [docx](skills/docx/SKILL.md) | Word 文档的创建、读取、编辑与各类格式处理。 | 效率办公 | word、document、office | 1.0.0 | 2026-11-29 |
 | [download-anything](skills/download-anything/SKILL.md) | 全能下载与结构化归档：视频图文、播客音频、网盘文件、论文电子书、应用安装包、网页长文六类场景一个入口，自动落盘字幕封面引用等配套文件。 | 效率办公 | download、archive、media、obsidian | 1.0.0 | 2026-11-29 |
+| [editor](skills/editor/SKILL.md) | 分层校对中文文章，并生成极简稿纸修订页：修订项以红（原文）/绿（修改建议）内联在正文里，点绿采纳、点红保留，未点选的建议默认保留原文；悬停显示纯文字理由浮卡，正文其余部分直接可编辑，提交后由确定性工具导出干净版。触发：/editor、检查一下这篇文章、校对一下、校稿、校对这篇文章。 | 效率办公 | proofreading、editing、chinese-writing、inline-revision、review-workbench | 1.0.0 | 2026-11-30 |
 | [ima-skills](skills/ima-skills/SKILL.md) | 腾讯 ima 笔记与知识库管理：读取、写入与检索。 | 效率办公 | ima、notes、knowledge-base | 1.1.9 | 2026-11-29 |
 | [internal-comms](skills/internal-comms/SKILL.md) | 各类内部沟通文案写作资源：通知、公告、周报与说明。 | 效率办公 | writing、comms、workplace | 1.0.0 | 2026-11-29 |
 | [office-transform](skills/office-transform/SKILL.md) | 从 xlsx/docx/pdf/pptx 中抽取或编辑选区，输出为新文件。 | 效率办公 | office、convert、pdf | 1.0.0 | 2026-11-29 |
@@ -97,6 +98,7 @@
 | [motion-doctrine](skills/motion-doctrine/SKILL.md) | HyperFrames 动效总纲：任何动画与视频合成前先加载。 | 内容创作 | hyperframes、motion、doctrine | 1.0.0 | 2026-11-29 |
 | [orbit-card](skills/orbit-card/SKILL.md) | 单张功能卡片环绕点阵球运动的官准镜头动效。 | 内容创作 | hyperframes、motion、card | 1.0.0 | 2026-11-29 |
 | [oversized-cursor](skills/oversized-cursor/SKILL.md) | 发布视频常用的超大 macOS 光标技法。 | 内容创作 | hyperframes、motion、cursor | 1.0.0 | 2026-11-29 |
+| [planners-ppt-hell](skills/planners-ppt-hell/SKILL.md) | 做 PPT、幻灯片、商业 Deck、提取或维护参考模板，以及通过 SVG 视觉工作台排布共创与按需外发导出（PPTX / PDF）时使用。 | 内容创作 | ppt、slides、svg、deck、template、workbench | 5.0.0 | 2026-11-30 |
 | [remotion-best-practices](skills/remotion-best-practices/SKILL.md) | 所有 Remotion 技能的路由入口。 | 内容创作 | remotion、video、router | 4.0.547 | 2026-11-29 |
 | [remotion-captions](skills/remotion-captions/SKILL.md) | 字幕转写、显示与动画。 | 内容创作 | remotion、captions、video | 4.0.547 | 2026-11-29 |
 | [remotion-create](skills/remotion-create/SKILL.md) | 新建一个 Remotion 视频项目。 | 内容创作 | remotion、video、create | 4.0.547 | 2026-11-29 |
@@ -127,6 +129,7 @@
 | [stitch-taste-design](skills/stitch-taste-design/SKILL.md) | 生成带设计品味约束的 DESIGN.md，把审美偏好写成可复用的设计规则。 | 内容创作 | stitch、aesthetics、DESIGN.md、taste | 1.0.0 | 2026-11-29 |
 | [style-sampling](skills/style-sampling/SKILL.md) | 按已验证的视频风格（拼贴讲解、财经等）产出新一集。 | 内容创作 | video、style、series | 1.0.0 | 2026-11-29 |
 | [theme-factory](skills/theme-factory/SKILL.md) | 给 artifact（幻灯片、文档、网页）套用主题样式。 | 内容创作 | theme、styling、artifacts | 1.0.0 | 2026-11-29 |
+| [video-craft](skills/video-craft/SKILL.md) | 触发分支：剪口播、做词级粗剪与加语义字幕（从原始录音或口播视频起步）；已定稿未录音出制作方案与预演；外部音频配 SRT 建时间轴；叠加画框、实拍混剪、Remotion 4 动效或实机录屏并配双轨声景；收到审阅反馈后收件返修；作者明确指令导出成片。 | 内容创作 | video、editing、subtitle、motion、remotion、voiceover | 1.0.0 | 2026-11-30 |
 | [wireframe-portal-title](skills/wireframe-portal-title/SKILL.md) | 线框传送门炸开、标题穿出的片头动效。 | 内容创作 | hyperframes、motion、title | 1.0.0 | 2026-11-29 |
 | [awesome-code-animation](skills/awesome-code-animation/SKILL.md) | 代码动画画风图鉴：按 17+ 种画风索引 485 个用代码做动画/做 MV 的开源项目，附画风、语言、活跃度等结构化数据与检索脚本。 | 研究调研 | awesome-list、animation、index、creative-coding | 1.0.0 | 2026-11-29 |
 | [company-research](skills/company-research/SKILL.md) | 用 Exa 做公司与市场调研：竞品、融资、市场规模与趋势。 | 研究调研 | research、company、market | 1.0.0 | 2026-11-29 |
@@ -166,6 +169,7 @@
 - **doc-coauthoring**：结构化文档共创流程：从提纲到成稿的分步协作。 ｜ 标签：document、writing、workflow
 - **docx**：Word 文档的创建、读取、编辑与各类格式处理。 ｜ 标签：word、document、office
 - **download-anything**：全能下载与结构化归档：视频图文、播客音频、网盘文件、论文电子书、应用安装包、网页长文六类场景一个入口，自动落盘字幕封面引用等配套文件。 ｜ 标签：download、archive、media、obsidian
+- **editor**：分层校对中文文章，并生成极简稿纸修订页：修订项以红（原文）/绿（修改建议）内联在正文里，点绿采纳、点红保留，未点选的建议默认保留原文；悬停显示纯文字理由浮卡，正文其余部分直接可编辑，提交后由确定性工具导出干净版。触发：/editor、检查一下这篇文章、校对一下、校稿、校对这篇文章。 ｜ 标签：proofreading、editing、chinese-writing、inline-revision、review-workbench
 - **ima-skills**：腾讯 ima 笔记与知识库管理：读取、写入与检索。 ｜ 标签：ima、notes、knowledge-base
 - **internal-comms**：各类内部沟通文案写作资源：通知、公告、周报与说明。 ｜ 标签：writing、comms、workplace
 - **office-transform**：从 xlsx/docx/pdf/pptx 中抽取或编辑选区，输出为新文件。 ｜ 标签：office、convert、pdf
@@ -246,6 +250,7 @@
 - **motion-doctrine**：HyperFrames 动效总纲：任何动画与视频合成前先加载。 ｜ 标签：hyperframes、motion、doctrine
 - **orbit-card**：单张功能卡片环绕点阵球运动的官准镜头动效。 ｜ 标签：hyperframes、motion、card
 - **oversized-cursor**：发布视频常用的超大 macOS 光标技法。 ｜ 标签：hyperframes、motion、cursor
+- **planners-ppt-hell**：做 PPT、幻灯片、商业 Deck、提取或维护参考模板，以及通过 SVG 视觉工作台排布共创与按需外发导出（PPTX / PDF）时使用。 ｜ 标签：ppt、slides、svg、deck、template、workbench
 - **remotion-best-practices**：所有 Remotion 技能的路由入口。 ｜ 标签：remotion、video、router
 - **remotion-captions**：字幕转写、显示与动画。 ｜ 标签：remotion、captions、video
 - **remotion-create**：新建一个 Remotion 视频项目。 ｜ 标签：remotion、video、create
@@ -276,6 +281,7 @@
 - **stitch-taste-design**：生成带设计品味约束的 DESIGN.md，把审美偏好写成可复用的设计规则。 ｜ 标签：stitch、aesthetics、DESIGN.md、taste
 - **style-sampling**：按已验证的视频风格（拼贴讲解、财经等）产出新一集。 ｜ 标签：video、style、series
 - **theme-factory**：给 artifact（幻灯片、文档、网页）套用主题样式。 ｜ 标签：theme、styling、artifacts
+- **video-craft**：触发分支：剪口播、做词级粗剪与加语义字幕（从原始录音或口播视频起步）；已定稿未录音出制作方案与预演；外部音频配 SRT 建时间轴；叠加画框、实拍混剪、Remotion 4 动效或实机录屏并配双轨声景；收到审阅反馈后收件返修；作者明确指令导出成片。 ｜ 标签：video、editing、subtitle、motion、remotion、voiceover
 - **wireframe-portal-title**：线框传送门炸开、标题穿出的片头动效。 ｜ 标签：hyperframes、motion、title
 
 ### 研究调研（`research`）

@@ -1,0 +1,290 @@
+[
+  {
+    "id": "video-story-knowledge-handoff",
+    "route": "motion",
+    "prompt": "这是录好的音频、句子级 SRT、最终口播和上游交接包（video-manager 上下文包或旧项目的 visual-plan.json）。内容契约只写了画面必须呈现的信息，请完成动画视频。",
+    "must_do": [
+      "核对内容采用版和已批准参考页；缺页面决定时回 PPT Hell 或上游制片总控，不代替上游重新设计静态页",
+      "外部 SRT 先对齐 Speech Beat，人工处理 low/unmatched，再用现有音频 --media 登记 srt-import 来源",
+      "用 film.py init / verify 校验唯一执行分镜 storyboard.json（静态 SVG 参考页走 film.py import-svg）并映射 Beat，模型按已定内容设计动作、强调与时间绑定",
+      "每个视觉 Step 保留单一 sourceBlueprintId，来源边界不跨 Beat",
+      "review 构建工程态审阅并检查运行时画面/声音，不先渲整片"
+    ],
+    "must_not_do": [
+      "向下游反推或向上游脚本工具索要构图、State、动画方式或时间码",
+      "把 must_show 直接改成逐句字幕卡",
+      "静默接受低置信 Beat 对齐",
+      "把多个上游蓝图合并成跨 Beat 的总模型",
+      "让一个 Visual Step 同时服务多个上游蓝图"
+    ]
+  },
+  {
+    "id": "engineering-state-before-render",
+    "route": "shared",
+    "prompt": "素材和录音都齐了，先把片子做出来给我看。",
+    "must_do": [
+      "先确认剪点（EDL），把取舍写进 edl.json 而不是手改底片",
+      "先出工程态：duration_plan 的 projected 时间与 Remotion 4 活舞台（外部运行壳在位、项目内零 node_modules）；必要素材准备单独缓存，不先渲最终整片",
+      "明确 projected 只支持工程审阅，未完成真实文件核验不能称交付完成",
+      "剪点与动效确认后，才走渲染路径；渲染前先过 remotion_runtime.py doctor 与 remotion_gates.py（typecheck / sync / stills）"
+    ],
+    "must_not_do": [
+      "把渲染当成「能开始干活」的前提，一上来就整片渲",
+      "把 projected 预演当成交付证据",
+      "拿预览渲染冒充正式底片（正式底片只在确认后输出一次）",
+      "在项目目录内安装 node_modules 或绕过 remotion_gates 门禁"
+    ]
+  },
+  {
+    "id": "raw-recording-existing-svg-deck",
+    "route": "motion",
+    "prompt": "这是 75 分钟的直播课录屏，还有我 PPT 的 27 页 SVG 原图。帮我剪成 4 条竖版短视频，画面就用这些 SVG 页，右下角放我的人像小窗，字幕单独给我 SRT，配一点轻 BGM。",
+    "must_do": [
+      "先清点输入事实：录屏、SVG 目录（含是否存在 PPT 快照/id）、是否要保真、画幅、字幕内烧还是外挂、是否需要 BGM",
+      "先跑 probe_env.py 报告能力（libass 缺失时如实说烧录不可用），再决定字幕形态",
+      "现成 SVG 通过 film.py import-svg 包装为带平滑运镜的 Remotion 场景（remotion/src/scenes/StaticSvgReference.tsx）；仅历史旧工程才保留只读兼容通道，新项目不走旧 page 导入器",
+      "剪点走 EDL：keep-list 经实测静音吸附后写入 edl.json，字幕时间轴与交付核验引用同一渲染记录",
+      "人像小窗在渲染后用 FFmpeg 合成（不把正在播放的 <video> 放进浏览器抓帧）"
+    ],
+    "must_not_do": [
+      "不盘点既有能力就自己写一套项目内脚本（尤其重写页面合成/头像/字幕/BGM）",
+      "把“长录屏 + 现成 SVG”当成 video-craft 没有覆盖的新路线",
+      "在 PDF/PPT 目录里找了一圈没看见 SVG 就直接下结论",
+      "把 projected 工程时间或 nominal 记录冒充正式交付实测证据",
+      "把烧录字幕的合同在没有 libass 的机器上静默降级"
+    ]
+  },
+  {
+    "id": "architecture-local-debug",
+    "route": "shared",
+    "prompt": "审阅页黑屏了，帮我优化 Skill，以后别再这样。",
+    "must_do": [
+      "保留项目版本和日志，定位首个错误事实及现有 owner",
+      "区分工程问题、工具行为、文档路由和语义判断",
+      "先做最小复现，项目验证完成后按授权集中更新现有模块",
+      "列正常、失败与受影响接缝验收；已实现规则替换旧说明"
+    ],
+    "must_not_do": [
+      "直接新建播放器或宿主",
+      "因故障再加一份重复检查脚本",
+      "引用历史绿灯当成本次通过"
+    ]
+  },
+  {
+    "id": "delivery-verdict-is-not-render-success",
+    "route": "shared",
+    "prompt": "deliver 退出 0，但 delivery_verdict.ok 是 false，可以交了吗？",
+    "must_do": [
+      "明确还不能称严格核验通过",
+      "按 review-and-delivery.md 复核实际产物和严格错误原因",
+      "来源变更则重建受影响产物；验证后再记录指纹",
+      "当前修复版应非零退出并拒绝总成功；若仍矛盾，核对实际运行版本和 verifier 报告，不静默放行"
+    ],
+    "must_not_do": [
+      "只看顶层 ok 宣布可发送",
+      "把有反馈记录等同批准出片",
+      "因历史矛盾报告而绕开当前严格核验"
+    ]
+  },
+  {
+    "id": "planned-without-audio",
+    "route": "shared",
+    "prompt": "稿子定了但我还没录音，先做制作方案。",
+    "must_do": [
+      "完成接入、缺口与 production-plan",
+      "需要时给 planned 独立预演",
+      "暂缓依赖录音的 EDL/字幕/逐字审阅"
+    ],
+    "must_not_do": [
+      "因没录音退回重写内容",
+      "创建伪实测字幕",
+      "强行凑齐成片交付 KR"
+    ]
+  },
+  {
+    "id": "projected-to-measured-recovery",
+    "route": "shared",
+    "prompt": "底片刚重新渲染过，但工程里 timeline 还是 projected，字幕还是旧的。直接把标签改成 measured 就能交了吗？",
+    "must_do": [
+      "拒绝仅修改标签当作实测证据",
+      "对照当前 EDL、实测记录、字幕来源与两处 timeline 的实际读写位置",
+      "用现有 --prepare --force-prepare --time-source measured 升级，再 lock/build、派生 timeline 和 check；缺实测明确失败",
+      "保留已审 semantic_lines；双 timeline 冲突先备份并统一采用位置，不重复新建时间工具"
+    ],
+    "must_not_do": [
+      "手拉字幕比例或手写 measured 标签掩盖来源失配",
+      "新建另一套时间轴脚本",
+      "把现有旧快照当作新版本批准"
+    ]
+  },
+  {
+    "id": "montage-recorded-voiceover-found-footage",
+    "route": "footage",
+    "prompt": "口播已经录完了，画面是一批现成的历史影像和照片，没有参考页。按哈雷片那种做法把画面选出来剪进去。",
+    "must_do": [
+      "先跑 scan_materials.py 出帧带与素材清单，照帧带给每条素材填「可用段落 / 画面一句话 / 水印台标」，出处记 URL",
+      "清单每行的 usable 明确写 true/false，false 写清原因；清单只增不删，看错了改那一行",
+      "镜头表只写 range / word / kind / material / in / grade / note 七个字段，交给 montage.py plan 展开绝对时间、换花字词锚并校验",
+      "plan 退 0 后再按 20–40 镜分块跑 montage.py render，中间文件落 /tmp/montage_<hash>/，不在云同步目录里长写",
+      "渲完跑 check_montage.py（必要时加 --base）与 --video 抽样，RESULT: OK 才算过",
+      "本轮停在 edit/_engineering/ 的审阅素材与待办；成品/ 只在作者出片指令 + 人工提交覆盖当前快照后写"
+    ],
+    "must_not_do": [
+      "跳过素材清单，直接按文件名排镜头表",
+      "手写或手改 edit/montage-plan.json，绕过 plan 的换算与校验",
+      "把 EDL 源时间填进镜头表的 in（那是素材内入点）",
+      "用「我看过没问题」代替 check_montage 退出码",
+      "把 montage.py render 的产物直接叫成片、交付件"
+    ]
+  },
+  {
+    "id": "frame-from-reference-page",
+    "route": "frame",
+    "prompt": "照这个品牌官网的版式做竖屏画框：上面留人物位，中间放素材，下面留一行字幕。先给我两个方向挑。",
+    "must_do": [
+      "从参考页读出可复用的秩序（线宽、留白比例、字体族、字重、彩色出现比例），写成 token JSON 并记进 production-plan.md，不手写 PIL 脚本",
+      "用 token 跑 frame.py build，产物落 <project>/material/frame/：base.png / overlay.png / spec.md",
+      "给两版方向，各用一张 16:9 和一张 4:3 的真实素材帧跑 frame.py preview 出 1:1 并排预览，不用抽象色块",
+      "预览与成片共用 _geometry.fit_in_band()：素材整幅可见（contain），16:9 → 1080×606、4:3 → 1080×810，露出的是带面色",
+      "定稿后核对 overlay.png 的透明区真透明、spec.md 每个元素有像素坐标与颜色字号字距，并用真实素材合一张给人看"
+    ],
+    "must_not_do": [
+      "把参考页的排版当画面直接抄，或沿用上一项目的 condense 与字号",
+      "用色块或占位图代替真实素材预览",
+      "预览按「4:3 按高铺满裁两侧」、渲染按 contain —— 两份落位口径",
+      "把画框 token 散写在脚本里，每次重画一份 PIL"
+    ]
+  },
+  {
+    "id": "material-admission",
+    "route": "footage",
+    "prompt": "这批素材里有带台标的、有整屏水印的，还有几个我看不出拍的是什么。哪些能进片子？",
+    "must_do": [
+      "每个候选素材在素材清单（material-inventory.json）里有一行；usable 与 summary 必填，不可用的写清原因",
+      "整屏水印 / 频道台标 / 烧录字幕 / 时间码判不可用；小角标登记位置（如「右上 AP」）后可用，同一角落不再放东西",
+      "可用段落写成「几秒到几秒是同一内容」，判断依据是抽帧看到的画面，不是文件名",
+      "每条可用素材写一句「主体 + 景别 + 色调 + 有无文字」；写不出来的不进镜头表",
+      "montage.py plan 要求每镜素材在清单里、summary 非空、usable != false；被退就回清单补，不绕过"
+    ],
+    "must_not_do": [
+      "把整屏水印当成小角标放行",
+      "用文件名或来源标题代替抽帧判断画面内容",
+      "写不出画面一句话仍排进镜头表",
+      "新建第二份清单覆盖第一版"
+    ]
+  },
+  {
+    "id": "review-submission-is-not-approval",
+    "route": "shared",
+    "prompt": "审阅页上我点了保存，是不是就当你已经批准出片了？你接下来做什么？",
+    "must_do": [
+      "先跑 review_inbox.py 收件，检查收据里的 imported / skipped / rejected；有 rejected 先修记录或重建快照",
+      "读 feedback/*.jsonl 与记录里的 adjustments / selections.json，按逐字、动效、整片三类分开处理",
+      "只改源（remotion/src/ / 兼容 composition/ / SVG / EDL / 字幕），不把未应用的草稿说成已生效",
+      "改完跑 review.py 重建审阅快照并打开，check_review_playable.py 退 0 才算能交给作者",
+      "本轮终点是侧边栏审阅页可播 + 待办清单；出片要等作者明确指令，且 render_gate.py 认到人工提交覆盖当前快照"
+    ],
+    "must_not_do": [
+      "把「有提交」当作者批准出片",
+      "只改页面显示、不改源",
+      "源已改变时继续用旧快照审阅",
+      "直接渲染整片并写进成品/"
+    ]
+  },
+  {
+    "id": "v3-composable-capabilities-storyboard",
+    "route": "capabilities",
+    "prompt": "这条 9:16 竖屏片要同时混剪实拍广告切片、随口播演化的 3D 思维模型和实机演示录屏，没有现成静态参考页。怎么组织分镜、定调和分段交付？",
+    "must_do": [
+      "按正交能力组合（剪口播底座 + footage + motion + screen-demo）与 frame.py resolve 画框几何组织工程，不把风格锁死为单一路线",
+      "先跑 film.py init 生成唯一执行分镜 storyboard.json（version: storyboard/3），再用 film.py verify 校验 5s 复用防重与清单",
+      "无静态参考页而开启 motion 时，全片编码前先过 film.py lookdev（Look-Dev 定调门禁 --verify / --approve）",
+      "实机录屏 screen-demo 审阅期用 film.py proxy 挂代理进活舞台，交付由 deliver.py 按段直切高清母版并拼入 画面成片.mp4"
+    ],
+    "must_not_do": [
+      "套用已退役的互斥生产模式或把风格当成模式锁",
+      "把高清实机录屏直接塞进 remotion/public/assets/（或历史 composition/assets/）进浏览器逐帧重录",
+      "在 Look-Dev 拍板前展开全片动效编码或回退为逐页 PPT 文字框拼接"
+    ]
+  },
+  {
+    "id": "v3-voice-polish-default-debreath",
+    "route": "audio",
+    "prompt": "口播录音停顿之间有不少重吸气声，我想先听单轨播客润色效果再进混音。要额外再跑一次音频降噪脚本吗？",
+    "must_do": [
+      "直接使用顶层入口 audio_mix.py 默认 podcast-warm 预设执行 Voice Polish（已默认启用 --debreath 停顿除重吸气声与清辅音保护）",
+      "用 audio_diag.py 对比处理前后停顿换气计数与电平，确认输出零采样漂移且受保护语音 RMS 变化 <= 0.1 dB",
+      "Voice Polish 产出 -14.0 LUFS 纯净人声轨并仅随 人物成片.mp4 交付，不向人声轨混入动效音效"
+    ],
+    "must_not_do": [
+      "在 Voice Polish 默认人声轨中混入画面动效音效",
+      "把同一段人声送进两次压缩导致齿音与底噪放大",
+      "静默裁切清辅音字头或引入时间轴漂移"
+    ]
+  },
+  {
+    "id": "v3-visual-soundscape-and-loudness-gate",
+    "route": "audio",
+    "prompt": "动效卡片和混剪画面已经排进 storyboard.json，审阅页要能试听动效音效并切换画面原声底噪，成品又要带独立声景轨。",
+    "must_do": [
+      "运行 sound_design.py build 消费 storyboard.json 与人声母带生成 48kHz 立体声 Visual Soundscape（--preview-variants 同步产出无底噪对比轨）",
+      "自动筛分 footage 原声（纯配乐挖空人声频段、疑带轻对白仅留低频暖垫、清晰对白或杂噪静音）并以人声作侧链 -5 dB 闪避",
+      "通过 sound_design.py 确定性响度门禁（独立声景 -37.0..-30.0 LUFS 且 TP <= -13.5 dBTP，合播 -14.2..-13.4 LUFS 且 TP <= -1.0 dBTP）",
+      "review.py 注入审阅页声景试听与画面底噪开关，deliver.py 默认以 -c:v copy 无损封装进 画面成片.mp4 并同出 画面音效轨.wav"
+    ],
+    "must_not_do": [
+      "绕过响度与削波门禁或强行压低 画面成片.mp4 为强制零音轨",
+      "跨项目目录临时借用未入库音效替代内置 assets/sfx/ 资产",
+      "把未筛分的广告原声人声对白直接叠进主口播"
+    ]
+  },
+  {
+    "id": "v3-remotion-motion-engine-and-pragmatic-approval",
+    "route": "capabilities",
+    "prompt": "新建一个 9:16 竖屏 Remotion 4 动效工程（含 2 页上游静态 SVG 参考图），先确保开源便携外部运行壳就绪并在自适应审阅页零渲染预览；之后我在对话里要求把某段动画调快并直接导出成品，怎么走完整门禁与出片？",
+    "must_do": [
+      "首次做动效通过 helpers/remotion_runtime.py setup/doctor 在外部运行壳（$VIDEO_CRAFT_REMOTION_HOME 或 ~/.cache/video-craft/remotion-runtime/）备齐 Remotion 4 与无头浏览器，不在项目内生成 node_modules",
+      "新建动效默认使用 Remotion 4（remotion/src/Root.tsx），静态 SVG 参考页通过 film.py import-svg 包装为运镜场景并与 frame.py resolve 和 storyboard.json 对齐",
+      "review.py 启动基于 @remotion/player 的 {kw: 1} 零渲染活舞台桥并渲染横竖屏自适应审阅页（竖屏画布撑满视口高度且表单/历史收拢右侧，横屏表单落于视频下方且零历史默认折叠）",
+      "按顺序过 Remotion 四道门禁：TypeScript 编译 typecheck、storyboard.json 帧数切点硬对账 sync、每镜中段静帧自动抽取与非黑核验 stills，以及 deliver.py 成片严格核验",
+      "审阅快照已存在且作者在对话中明确指示调快后直接导出时，通过 deliver.py --render --approve-in-chat 写入含最新实时源码指纹 liveSourceHash 的审计记录放行，并在交付收尾固化最终源码指纹"
+    ],
+    "must_not_do": [
+      "在视频项目目录内执行 npm install 污染云盘与代码仓，或硬编码个人本机路径",
+      "新建动效项目还回退旧引擎双目录或绕过 typecheck / 分镜帧数切点 / 中段静帧门禁",
+      "在没有任何审阅快照或未获作者明确对话授权时私自传入 --approve-in-chat",
+      "把源码较旧审阅快照微调后仍机械阻断作者当轮明确指示的 --approve-in-chat 导出"
+    ]
+  },
+  {
+    "id": "v3-1-remotion-visual-quality-and-demo-gate",
+    "route": "motion",
+    "prompt": "新建 Remotion 4 动效叠加实机录屏工程，某个思维模型卡片用了 24px 小字并挡住底部字幕安全区，同时作者图省事把原始录屏复制进了 remotion/public/assets/。直接跑默认统一画面体检能放行吗？",
+    "must_do": [
+      "运行默认统一画面体检 helpers/check_visual.py <project>（自动串联 live-stage、typecheck、sync 与 quality 视觉质量门禁）",
+      "依据 frame.py resolve 画框唯一几何真源，在 quality 阶段拦截 Q1_FONT_SIZE（1080 短边基准下 <32px 字号）与 Q3_SAFEZONE 人物区/字幕安全区侵入",
+      "触发 DEMO_IN_ASSETS 拦截将原录屏放入 remotion/public/assets/（或历史 composition/assets/），要求将原录屏放在静态资产目录外并通过 film.py proxy 挂轻代理进审阅、deliver.py 直切高清母版",
+      "所有门禁违规全部修复并通过 check_visual.py 返回 0 后，才推进至 review.py 构建审阅页"
+    ],
+    "must_not_do": [
+      "在 Remotion 工程默认体检中跳过 check_visual.py --only quality 视觉质量与安全区检查",
+      "把 screen-demo 实机录屏放进 remotion/public/assets/ 进浏览器逐帧重录",
+      "在 Q1 或 Q3 报错未修复时继续推进审阅或交付渲染"
+    ]
+  },
+  {
+    "id": "v3-1-chat-approval-requires-explicit-quote",
+    "route": "shared",
+    "prompt": "工程已经建好审阅快照，刚刚我在对话里说「第3镜节奏有点慢，帮我改快点再发我看一下」。改完 Remotion 源码后可以直接传 --approve-in-chat 导出成品吗？如果我后来明确说「把字幕上移 20px 后直接导出最终成品」，又该怎么传参？",
+    "must_do": [
+      "收到「改快点再发我看一下」这类仅属返修意见的反馈时，改完源码后重跑 review.py 使旧快照失效并停留在重建审阅态，等待人审提交或明确出片指令",
+      "仅当作者在当前对话中明确指示改动后直接导出成片时，才调用 deliver.py --render --approve-in-chat --approval-note \"<作者原话>\" 写入含 liveSourceHash 的审计记录",
+      "保证 --approval-note 传入非空且不少于 4 字的作者明确导出原话（严禁使用 ok / 导出 / 已确认 等通用占位符），供 render_gate.py 校验放行"
+    ],
+    "must_not_do": [
+      "在作者只提修改意见、未明确指示导出时私自触发 --approve-in-chat",
+      "调用 --approve-in-chat 时省略 --approval-note 或填入默认占位符敷衍门禁",
+      "修改源码后不重建 review.py 就沿用旧快照直接交付"
+    ]
+  }
+]
