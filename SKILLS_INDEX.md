@@ -1,7 +1,7 @@
 # 技能索引
 
 > 本文件由 `scripts/build_index.py` 自动生成，**请勿手工编辑**。
-> 最后更新：2026-11-30 ｜ 共 138 个技能
+> 最后更新：2026-12-19 ｜ 共 139 个技能
 
 ## 分类统计
 
@@ -10,11 +10,11 @@
 | 效率办公（`productivity`） | 14 |
 | 开发工程（`dev`） | 34 |
 | 数据处理（`data`） | 4 |
-| 内容创作（`content`） | 59 |
+| 内容创作（`content`） | 60 |
 | 研究调研（`research`） | 9 |
 | 系统自动化（`system`） | 9 |
 | 生活服务（`life`） | 9 |
-| **合计** | **138** |
+| **合计** | **139** |
 
 ## 全部技能
 
@@ -73,6 +73,7 @@
 | [westockdata](skills/westockdata/SKILL.md) | A 股/港股/美股数据查询：K 线、三大财务报表、资金流向、技术指标、ETF 与市场日历。 | 数据处理 | stock、finance、fundamental、etf | 1.0.0 | 2026-11-29 |
 | [xlsx](skills/xlsx/SKILL.md) | 以表格文件为主要输入输出时的创建、读取与编辑。 | 数据处理 | excel、spreadsheet、office | 1.0.0 | 2026-11-29 |
 | [algorithmic-art](skills/algorithmic-art/SKILL.md) | 用 p5.js 创作带随机种子的算法艺术与可交互视觉作品。 | 内容创作 | p5js、generative、art | 1.0.0 | 2026-11-29 |
+| [ba-frontend-style](skills/ba-frontend-style/SKILL.md) | 将现有网页、桌面程序或游戏工具的前端改成蔚蓝档案（Blue Archive / BA）风格。结合 AzureArchive 的 Unity/NGUI 资源研究及 BA-style-homepage/ba-click-fx 的实现，应用藏青与天蓝配色、分层斜面、圆体标题、几何底纹和轻快反馈；提供按钮、选择控件、设置界面与底部图标栏的多变体形式。适用于 BA 主题、皮肤和界面改造；剧情工程创作不属于本技能。 | 内容创作 | blue-archive、ui-theme、frontend-styling、css、click-fx、motion | 3.3.3 | 2026-12-19 |
 | [baoyu-markdown-to-html](skills/baoyu-markdown-to-html/SKILL.md) | 把 Markdown 转成带样式的 HTML，内置微信公众号兼容主题，可直接粘贴进编辑器发布。 | 内容创作 | markdown、html、wechat、style | 1.0.0 | 2026-11-29 |
 | [brand-guidelines](skills/brand-guidelines/SKILL.md) | 把 Anthropic 官方品牌配色与字体规范套用到任意制品，保持统一视觉。 | 内容创作 | brand、design、typography | 1.0.0 | 2026-11-29 |
 | [canopy-part-title](skills/canopy-part-title/SKILL.md) | HyperFrames 片头动效：叶片掠过画面并向两侧分开，露出标题。 | 内容创作 | hyperframes、motion、title | 1.0.0 | 2026-11-29 |
@@ -225,6 +226,7 @@
 ### 内容创作（`content`）
 
 - **algorithmic-art**：用 p5.js 创作带随机种子的算法艺术与可交互视觉作品。 ｜ 标签：p5js、generative、art
+- **ba-frontend-style**：将现有网页、桌面程序或游戏工具的前端改成蔚蓝档案（Blue Archive / BA）风格。结合 AzureArchive 的 Unity/NGUI 资源研究及 BA-style-homepage/ba-click-fx 的实现，应用藏青与天蓝配色、分层斜面、圆体标题、几何底纹和轻快反馈；提供按钮、选择控件、设置界面与底部图标栏的多变体形式。适用于 BA 主题、皮肤和界面改造；剧情工程创作不属于本技能。 ｜ 标签：blue-archive、ui-theme、frontend-styling、css、click-fx、motion
 - **baoyu-markdown-to-html**：把 Markdown 转成带样式的 HTML，内置微信公众号兼容主题，可直接粘贴进编辑器发布。 ｜ 标签：markdown、html、wechat、style
 - **brand-guidelines**：把 Anthropic 官方品牌配色与字体规范套用到任意制品，保持统一视觉。 ｜ 标签：brand、design、typography
 - **canopy-part-title**：HyperFrames 片头动效：叶片掠过画面并向两侧分开，露出标题。 ｜ 标签：hyperframes、motion、title

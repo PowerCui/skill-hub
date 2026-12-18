@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#e8f6ff" />
+    <meta
+      name="description"
+      content="词梯交互示例。查询英语单词的释义、参考等级和学习阶段，比较一组生词的难度。"
+    />
+    <title>词梯 Word Ladder · 一个词的分级地图</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/styles.css" />
+    <link rel="stylesheet" href="./assets/prefs.css" />
+    <script src="./assets/prefs.js" defer></script>
+    <link rel="stylesheet" href="./assets/finish.css" />
+    <script type="module" src="./assets/finish.js"></script>
+  </head>
+  <body class="ba-theme" data-ba-effects="3">
+    <div class="ba-shell app-shell">
+      <header class="topbar">
+        <a class="brand" href="#/" aria-label="词梯 Word Ladder 首页">
+          <img
+            class="brand-title"
+            src="./assets/brand/title.png"
+            alt="词梯 Word Ladder"
+            width="266"
+            height="199"
+            decoding="async"
+          />
+          <span class="brand-sub">
+            <b>WORD LADDER</b>
+            <i>一个词的分级地图</i>
+          </span>
+        </a>
+        <div class="topbar-side">
+          <span class="top-status" title="原创示例词库">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="meta-count">示例词库</span>
+          </span>
+          <button
+            class="prefs-button"
+            id="open-prefs"
+            type="button"
+            title="阅读设置"
+            aria-label="阅读设置"
+          >
+            <img src="./assets/icons/settings.svg" alt="" width="40" height="40" decoding="async" />
+            <span>设置</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="view" tabindex="-1">
+        <div class="loading-screen">
+          <div class="loader-word">loading</div>
+          <p>正在打开示例词库…</p>
+        </div>
+      </main>
+
+      <nav class="bottom-nav" aria-label="主导航">
+        <a class="bottom-nav__item" href="#/" data-nav="search">
+          <img class="bottom-nav__icon" src="./assets/icons/search.svg" alt="" width="40" height="34" decoding="async" />
+          <span class="bottom-nav__label">查词</span>
+        </a>
+        <a class="bottom-nav__item" href="#/lists" data-nav="lists">
+          <img class="bottom-nav__icon" src="./assets/icons/lists.svg" alt="" width="40" height="34" decoding="async" />
+          <span class="bottom-nav__label">词表库</span>
+        </a>
+        <a class="bottom-nav__item" href="#/batch" data-nav="batch">
+          <img class="bottom-nav__icon" src="./assets/icons/batch.svg" alt="" width="40" height="34" decoding="async" />
+          <span class="bottom-nav__label">批量查询</span>
+        </a>
+        <a class="bottom-nav__item" href="#/about" data-nav="about">
+          <img class="bottom-nav__icon" src="./assets/icons/about.svg" alt="" width="40" height="34" decoding="async" />
+          <span class="bottom-nav__label">数据说明</span>
+        </a>
+      <i class="dock-track" aria-hidden="true"></i></nav>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./assets/app.js"></script>
+    <!-- 点击光效：复用仓库内的 ba-click-fx，跟随阅读设置里的「界面动效」。 -->
+    <script type="module">
+      import { install } from "../../assets/ba-effects-upstream.js";
+      const fx = install({enabled:document.documentElement.dataset.motion !== "off"});
+      window.addEventListener("ladder-motion", (event) => {
+        fx.setEnabled(event.detail?.enabled !== false);
+      });
+    </script>
+  </body>
+</html>

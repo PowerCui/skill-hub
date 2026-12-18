@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="54" viewBox="0 0 64 54">
+  <title>数据说明</title>
+  <defs>
+    <linearGradient id="about_sky" x1=".3" x2=".65" y2="1">
+      <stop stop-color="#a9f2ff"/><stop offset=".58" stop-color="#54d9ff"/><stop offset="1" stop-color="#3394d8"/>
+    </linearGradient>
+    <linearGradient id="about_white" x1=".3" x2=".65" y2="1">
+      <stop stop-color="#ffffff"/><stop offset=".58" stop-color="#f3fbff"/><stop offset="1" stop-color="#b8dafa"/>
+    </linearGradient>
+    <linearGradient id="about_blue" x1=".3" x2=".65" y2="1">
+      <stop stop-color="#4fbcfa"/><stop offset=".58" stop-color="#2784e8"/><stop offset="1" stop-color="#1953a8"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="32" cy="49" rx="23" ry="2.8" fill="#2d598d" opacity=".17"/>
+  <g stroke="#21486f" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+    <path d="M8.3 11.5v28.8c0 9.9 39.9 9.9 39.9 0V11.5Z" fill="url(#about_sky)"/>
+    <path d="M8.3 24.4c0 9.8 39.9 9.8 39.9 0v8.3c0 10-39.9 10-39.9 0Z" fill="url(#about_white)" stroke-width="1.9"/>
+    <path d="M8.3 22.7c0 10.1 39.9 10.1 39.9 0" stroke-width="1.9" fill="none"/>
+    <path d="M12.2 15.4v22.5" fill="none" stroke="white" stroke-width="2.4" opacity=".76"/>
+    <ellipse cx="28.25" cy="11.5" rx="19.95" ry="7.7" fill="url(#about_white)"/>
+    <ellipse cx="28.3" cy="11.6" rx="14" ry="4.1" fill="#6bcefa" stroke="none"/>
+    <path d="M16 10.7c3.5-3.3 21.1-3.3 24.5-.4" fill="none" stroke="#399bd8" stroke-width="1.6"/>
+    <path d="m16.5 22 3.2.8m-3.2 9.1 3.2.8" stroke-width="2.1"/>
+    <circle cx="44.3" cy="35.1" r="15.4" fill="url(#about_blue)"/>
+    <path d="M31.6 34.6a12.8 12.8 0 0 1 15.7-11.8" fill="none" stroke="#b6f7ff" stroke-width="2.1"/>
+    <path d="M41.7 33.6h3v9.6M41.5 43.2h6.2" stroke="#fff" fill="none" stroke-width="3.7"/>
+    <circle cx="44" cy="27.9" r="2.7" fill="#ffe340" stroke="none"/>
+  </g>
+</svg>

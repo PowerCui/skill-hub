@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="360" height="132" viewBox="0 0 360 132" preserveAspectRatio="xMaxYMid slice">
+<defs>
+<pattern id="m" width="108" height="88" patternUnits="userSpaceOnUse" patternTransform="skewX(30)">
+<path fill="#70d6f6" opacity=".52" d="m0 0 27 44h-54zm54 0 27 44H27zM108 0l27 44H81zM27 44l27 44H0z"/>
+<path fill="#69afe2" opacity=".37" d="m27 44 27-44H0zM27 44L0 88H-27zM108 88L81 44H135Z"/>
+<path fill="#fff" opacity=".85" d="m54 0 27 44L108 0zm27 44 27 44V44z"/>
+</pattern>
+<linearGradient id="f"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="clip"><rect width="360" height="132" fill="url(#f)"/></mask></defs>
+<rect width="360" height="132" fill="url(#m)" opacity=".56" mask="url(#clip)"/></svg>

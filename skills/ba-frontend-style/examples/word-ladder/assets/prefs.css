@@ -1,0 +1,162 @@
+/* 仅放大中英文释义和列表中的释义，避免放大导航与表头。 */
+html[data-reading-size="large"], #prefs-dialog .pref-demo[data-size="large"] { --wl-gloss:21px; --wl-short:17px }
+html[data-reading-size="xl"], #prefs-dialog .pref-demo[data-size="xl"] { --wl-gloss:25px; --wl-short:20px }
+html:is([data-reading-size="large"],[data-reading-size="xl"]) #view :is(.meaning-text,.english-defs p) {
+  font-size:var(--wl-gloss)!important; line-height:1.58; overflow-wrap:anywhere;
+}
+html:is([data-reading-size="large"],[data-reading-size="xl"]) #view :is(.cell-brief,.suggestion-brief) {
+  font-size:var(--wl-short)!important; line-height:1.45;
+}
+html[data-motion="off"], html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after {
+  animation:none!important; transition:none!important; scroll-behavior:auto!important;
+}
+html:has(#prefs-dialog[open]) { overflow:hidden }
+/* ba-frontend-style / ba.css — 弹窗、设置与表单组件 */
+.ba-heading{position:relative;display:inline-block;margin:0;font-size:clamp(1.5rem,2.4vw,2.15rem);font-weight:800;letter-spacing:-.04em;line-height:1.35}
+.ba-heading::after{content:"";position:absolute;left:0;bottom:-.24rem;width:80%;height:4px;background:var(--ba-yellow);opacity:.937}
+.ba-button{--ba-button-angle:-10deg;--ba-button-fill:var(--ba-sky);position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.65rem 1.45rem;border:0;background:transparent;cursor:pointer;white-space:normal;text-align:center;font-weight:700;letter-spacing:-.025em;transition:transform var(--ba-press-duration) var(--ba-press-ease)}
+.ba-button::before{content:"";position:absolute;inset:0;z-index:-1;transform:skewX(var(--ba-button-angle));border-radius:4px;background:var(--ba-button-fill);box-shadow:0 3px 5px #2d4c7226;transition:filter 120ms ease}
+.ba-button::after{content:"";position:absolute;inset:2px;z-index:-1;pointer-events:none;transform:skewX(var(--ba-button-angle));background:linear-gradient(120deg,transparent 56%,#ffffff35 56%,#ffffff35 75%,transparent 75%);border-radius:3px}
+.ba-button--card{--ba-button-angle:-30deg}
+.ba-button--secondary{--ba-button-fill:#dbeef5}
+.ba-button--accent{--ba-button-fill:var(--ba-accent)}
+.ba-button:hover:not(:disabled)::before{filter:brightness(1.04)}
+.ba-button:active:not(:disabled){transform:scale(.95)}
+.ba-button:disabled{--ba-button-fill:#dce3e9;color:#617386;cursor:not-allowed}
+.ba-button:disabled::after{display:none}
+.ba-button:disabled::before{box-shadow:none}
+.ba-help{color:var(--ba-muted);font-size:.82rem;margin:.35rem 0}
+.ba-dialog{width:min(560px,calc(100% - 2rem));max-height:calc(100dvh - 2rem);padding:0;border:1px solid #ffffffad;border-radius:12px;background:var(--ba-popup);box-shadow:0 18px 50px #172b4059;overflow:hidden}
+.ba-dialog--wide{width:min(1080px,calc(100% - 2rem))}
+.ba-dialog::after{content:"";position:absolute;right:0;bottom:0;width:70%;height:65%;z-index:0;pointer-events:none;background:url("../../../assets/fx/Popup_Img_Deco_1.png") right bottom / contain no-repeat;opacity:.65}
+.ba-dialog[open]{display:flex;flex-direction:column;animation:ba-popup-enter 333ms ease-out}
+.ba-dialog::backdrop{background:var(--ba-scrim)}
+.ba-dialog__header{position:relative;isolation:isolate;z-index:1;flex:none;display:grid;place-items:center;min-height:72px;padding:.75rem 4rem;background:#eef3f4;border-bottom:2px solid #d7dfe2}
+.ba-dialog__header::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url("../../../assets/fx/Popup_Img_Deco_2.png") left top / auto 100% no-repeat;opacity:.88}
+.ba-dialog__header .ba-heading{font-size:1.9rem;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.ba-dialog__header .ba-heading::after{left:50%;transform:translateX(-50%);bottom:-.85rem;width:3.8rem;height:4px}
+.ba-dialog__close{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;cursor:pointer;color:var(--ba-ink)}
+.ba-dialog__close .ba-icon{width:28px;height:28px}
+.ba-dialog__close:hover{color:#168dc3}
+.ba-theme .ba-dialog__close:focus-visible{outline:none;color:#087cae}
+.ba-dialog__close:focus-visible .ba-icon{filter:drop-shadow(0 0 3px #72daff);transform:scale(1.12)}
+.ba-dialog__body{position:relative;z-index:1;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:1.5rem 2rem;scrollbar-color:#80cbe8 #e2eaee}
+.ba-dialog__body>form{margin:0}
+.ba-dialog__actions{position:relative;z-index:1;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:1.2rem;margin-top:1.5rem;padding:.5rem}
+.ba-dialog__footer{position:relative;z-index:1;flex:none;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem 2rem;border-top:1px solid #d2dce1;background:#f0f2f3cf}
+.ba-setting{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:1.2rem;row-gap:.35rem;padding:1rem 0;border-bottom:1px solid #d2dce180}
+.ba-setting__title{font-size:1.05rem;font-weight:700;color:var(--ba-ink)}
+.ba-setting__help{grid-column:1;margin:0;font-size:.8rem;color:var(--ba-muted);line-height:1.5}
+.ba-setting>button{grid-column:2;grid-row:1 / span 2;min-width:92px;align-self:center}
+.ba-setting__value{display:inline-block;margin-left:.8rem;font-size:.8rem;color:var(--ba-navy);font-weight:700;min-width:2.5ch}
+.ba-button[role=switch][aria-checked=false]{--ba-button-fill:#d8e6ec}
+@keyframes ba-popup-enter{from{opacity:.02;transform:translateY(24px) scaleY(.95)}to{opacity:1;transform:none}}
+.ba-options{display:grid;grid-template-columns:170px minmax(0,1fr);min-height:390px;border:1px solid #a9c3d2;border-radius:3px;background:#fff;box-shadow:0 3px 4px #2d4c7215;overflow:hidden}
+.ba-options-nav{display:flex;flex-direction:column;position:relative;background:#c5eafb;padding-bottom:3rem}
+.ba-theme .ba-options-tab{position:relative;min-height:74px;width:100%;padding:1rem;border:0;background:transparent;color:#24576d;font-weight:800;font-size:1.4rem;cursor:pointer}
+.ba-options-tab::after{content:"";position:absolute;left:8%;right:8%;bottom:0;border-bottom:1px solid #8cbdcd66}
+.ba-theme .ba-options-tab[aria-selected=true]{background:white;color:var(--ba-ink)}
+.ba-theme .ba-options-tab:focus-visible{outline:2px solid var(--ba-navy);outline-offset:-5px}
+.ba-options-pane{min-width:0;padding:10px;background:#fff}
+.ba-options-panel{min-width:0;padding:8px;background:#eee;box-shadow:inset 0 0 5px #d0d6da}
+.ba-option-group{min-width:0;margin:0 0 8px;padding:1rem 1.2rem;background:#fff;border:0}
+.ba-option-group:last-child{margin-bottom:0}
+.ba-option-title{margin:0 0 .75rem;padding:0 0 .75rem 0;font-size:1.15rem;font-weight:500;border-bottom:1px dashed #d5dbde}
+.ba-option-title::before{content:"";display:inline-block;width:3px;height:1.1em;margin-right:.4rem;background:#75d1e6;vertical-align:-.12em}
+.ba-option-group .ba-help{margin-bottom:.7rem}
+.ba-option-choices{display:flex;gap:.5rem 2rem;flex-wrap:wrap}
+.ba-radio{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;cursor:pointer;color:#788590}
+.ba-radio:has(input:checked){color:var(--ba-ink)}
+.ba-radio input{appearance:none;width:26px;height:26px;flex:none;margin:0;border:1px solid #adb9bf;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 4px white;cursor:pointer}
+.ba-radio input:checked{background:linear-gradient(130deg,#96efff,#35b8ee);border-color:#8ba6b4}
+.ba-radio:has(input:disabled){opacity:.5;cursor:not-allowed}
+.ba-option-note{margin:8px 0;padding:.6rem .8rem;background:#d6effc;border:1px solid #b7d3df;border-radius:3px;font-size:.85rem}
+.ba-motifs{display:block;width:72px;height:16px;color:#86b4ce;opacity:.6;pointer-events:none}
+.ba-options-nav>.ba-motifs{position:absolute;left:12px;bottom:14px}
+/* 词梯适配。标题、关闭、分类栏、选项组和按钮沿用上方技能示例。 */
+#prefs-dialog {
+  --ba-navy:#2d4c72; --ba-ink:#2d4664; --ba-yellow:#ffee00; --ba-sky:#72daff;
+  --ba-accent:#ffd340; --ba-popup:#f0f0f0; --ba-muted:#4c5866;
+  --ba-scrim:rgb(0 0 0 / .498); --ba-press-duration:167ms; --ba-press-ease:var(--press);
+  width:min(900px,calc(100vw - 2rem)); max-width:none; margin:auto;
+  font:500 17px/1.4 "BA Rounded","Microsoft YaHei","PingFang SC",sans-serif; color:var(--ba-ink);
+}
+#prefs-dialog:not([open]),#prefs-dialog [hidden]{display:none!important}
+#prefs-dialog form{display:flex;flex-direction:column;min-height:0;margin:0;max-height:calc(100dvh - 2rem - 2px)}
+#prefs-dialog :is(button,input){font-family:inherit}
+#prefs-dialog button{color:inherit}
+#prefs-dialog .ba-dialog__close:hover{color:#168dc3}
+#prefs-dialog .ba-dialog__close:focus-visible{outline:0;color:#087cae}
+#prefs-dialog .ba-dialog__body{flex:auto}
+#prefs-dialog .ba-options-panel{min-height:100%;display:flex;flex-direction:column}
+#prefs-dialog .ba-option-group:last-child{flex:auto}
+#prefs-dialog .ba-option-group{padding:14px 21px}
+#prefs-dialog .ba-option-title{font-size:20px;line-height:1.2;letter-spacing:0}
+#prefs-dialog .ba-option-choices{gap:.3rem clamp(18px,5vw,80px)}
+#prefs-dialog .ba-radio{font-size:19px;color:#636f79}
+#prefs-dialog .ba-radio:has(input:checked){color:var(--ba-ink)}
+#prefs-dialog .ba-radio input:focus-visible,#prefs-dialog .ba-button:focus-visible,#prefs-dialog label.ba-button:has(:focus-visible){outline:2px solid #087cae;outline-offset:3px}
+#prefs-dialog .ba-button{font-weight:700;font-size:19px}
+#prefs-dialog .ba-button--secondary{--ba-button-fill:#eaf4ff}
+#prefs-dialog .pref-actions{display:flex;gap:19px}
+#prefs-cancel{min-width:117px}
+#prefs-save{min-width:150px}
+#prefs-dialog .ba-help{font-size:15px}
+#prefs-dialog .pref-demo{padding:0 12px 1px;transition:background-color .2s ease}
+#prefs-dialog .pref-demo[data-size="standard"]{--wl-gloss:17px}
+#prefs-dialog .pref-demo b,#prefs-dialog .fx-sample b{display:block;font-size:27px;line-height:1.4;letter-spacing:.01em}
+#prefs-dialog .pref-demo div{display:grid;grid-template-columns:40px 1fr;align-items:baseline;line-height:1.45;min-height:37px}
+#prefs-dialog .pref-demo i{font-size:17px;color:#2486ac}
+#prefs-dialog .pref-demo span{font-size:var(--wl-gloss,17px);overflow-wrap:anywhere;transition:font-size .2s ease}
+#prefs-dialog .switch-button{grid-row:1/3;grid-column:2;min-width:104px}
+#prefs-dialog .switch-button:has(:not(:checked)[role=switch]){--ba-button-fill:#d8e6ec}
+#motion-toggle{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+#prefs-dialog .ba-setting{padding:.5rem 0;border:0}
+#prefs-dialog .ba-setting__help{font-size:15px}
+#prefs-dialog .ba-setting__value{font-size:17px}
+#prefs-dialog .fx-demo{min-height:103px;display:flex;align-items:center;justify-content:center;background:linear-gradient(104deg,#fff,#eaf7ff 48%,#fff)}
+#prefs-dialog .fx-sample{display:flex;align-items:center;gap:21px}
+#prefs-dialog .fx-sample span{position:relative;isolation:isolate;display:inline-block;padding:4px 15px;font-size:17px;font-weight:700}
+#prefs-dialog .fx-sample span:before{content:'';position:absolute;inset:0;transform:skewX(-12deg);background:#8ceaff;z-index:-1;border-radius:4px}
+@media(max-width:760px){
+  #prefs-dialog .ba-options{grid-template-columns:125px minmax(0,1fr)}
+  #prefs-dialog .ba-options-tab{font-size:1.14rem;padding:.8rem .3rem}
+  #prefs-dialog .ba-dialog__body{padding:16px}
+  #prefs-dialog .ba-dialog__footer{padding:14px 20px;justify-content:flex-end}
+  #prefs-dialog .ba-help{display:none}
+  #prefs-dialog .ba-option-choices{gap:5px 14px;justify-content:space-between}
+  #prefs-dialog .ba-radio{font-size:16px;gap:5px}
+  #prefs-dialog .ba-option-group{padding:13px}
+  #prefs-dialog .pref-demo{padding:0}
+  #prefs-dialog .pref-demo div{grid-template-columns:32px minmax(0,1fr)}
+  #prefs-dialog .ba-setting{column-gap:.65rem}
+  #prefs-dialog .ba-setting__help{grid-column:1/-1}
+  #prefs-dialog .switch-button{grid-row:1;min-width:84px;padding-inline:14px}
+}
+@media(max-width:520px){
+  #prefs-dialog{width:calc(100vw - 20px)}
+  #prefs-dialog .ba-dialog__header{min-height:63px;padding:12px 52px}
+  #prefs-dialog .ba-dialog__header .ba-heading{font-size:25px}
+  #prefs-dialog .ba-dialog__body{padding:12px}
+  #prefs-dialog .ba-options{grid-template-columns:minmax(0,1fr);min-height:0;grid-template-rows:auto 1fr}
+  #prefs-dialog .ba-options-nav{flex-direction:row;padding:0}
+  #prefs-dialog .ba-options-tab{min-width:0;min-height:52px;padding:.5rem .2rem;font-size:17px}
+  #prefs-dialog .ba-options-tab::after,#prefs-dialog .ba-options-nav>.ba-motifs{display:none}
+  #prefs-dialog .ba-options-pane{padding:6px}
+  #prefs-dialog .ba-options-panel{padding:6px;min-height:349px}
+  #prefs-dialog .ba-option-group{padding:12px}
+  #prefs-dialog .ba-option-title{font-size:18px}
+  #prefs-dialog .ba-option-choices{gap:4px 7px}
+  #prefs-dialog .ba-radio input{width:23px;height:23px}
+  #prefs-dialog .pref-actions{width:100%;gap:15px}
+  #prefs-dialog .pref-actions button{min-width:0;flex:1;padding:.5rem;font-size:17px}
+  #prefs-dialog .pref-actions button:last-child{flex:1.25}
+}
+@media(max-height:580px){
+  #prefs-dialog,#prefs-dialog form{max-height:calc(100dvh - 16px)}
+  #prefs-dialog .ba-dialog__header{min-height:55px;padding-block:5px}
+  #prefs-dialog .ba-dialog__header .ba-heading{font-size:23px}
+  #prefs-dialog .ba-dialog__header .ba-heading::after{bottom:-8px}
+  #prefs-dialog .ba-dialog__footer{padding-block:8px}
+  #prefs-dialog .ba-dialog__body{padding:10px 14px}
+}

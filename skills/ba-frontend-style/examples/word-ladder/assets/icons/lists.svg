@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="54" viewBox="0 0 64 54">
+  <title>词表库</title>
+  <defs>
+    <linearGradient id="lists_sky" x1=".3" x2=".65" y2="1">
+      <stop stop-color="#a9f2ff"/><stop offset=".58" stop-color="#54d9ff"/><stop offset="1" stop-color="#3394d8"/>
+    </linearGradient>
+    <linearGradient id="lists_white" x1=".3" x2=".65" y2="1">
+      <stop stop-color="#ffffff"/><stop offset=".58" stop-color="#f3fbff"/><stop offset="1" stop-color="#b8dafa"/>
+    </linearGradient>
+    <linearGradient id="lists_sun" x1=".3" x2=".65" y2="1">
+      <stop stop-color="#fff785"/><stop offset=".58" stop-color="#ffdf30"/><stop offset="1" stop-color="#ffad26"/>
+    </linearGradient>
+    <linearGradient id="lists_blue" x1=".3" x2=".65" y2="1">
+      <stop stop-color="#4fbcfa"/><stop offset=".58" stop-color="#2784e8"/><stop offset="1" stop-color="#1953a8"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="32" cy="49" rx="25" ry="2.8" fill="#2d598d" opacity=".17"/>
+  <g stroke="#21486f" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+    <rect x="7.8" y="10" width="16" height="36" rx="3.1" fill="url(#lists_sky)"/>
+    <path d="M11.1 14.4v24.8" stroke="#e5fbff" fill="none" stroke-width="2.1"/>
+    <path d="M8.7 18.3h14.6v7H8.7Z" stroke="none" fill="#fff"/>
+    <path d="M8.7 18.3h14.6m-14.6 7h14.6M12 36.5h7.6" stroke-width="1.8"/>
+    <rect x="21.1" y="4.4" width="14.7" height="41.5" rx="3" fill="url(#lists_white)"/>
+    <path d="M22.6 12.5h11.9v18H22.6z" stroke="none" fill="#75d6ff"/>
+    <path d="M22 12.5h13m-13 18h13m-6.6-13v8" stroke-width="1.9"/>
+    <path d="M24 5h8.7v13.1l-4.4-3.2-4.3 3.2z" fill="url(#lists_sun)" stroke-width="1.6"/>
+    <g transform="rotate(-17 47.5 27)">
+      <rect x="39.7" y="7" width="14.4" height="38.8" rx="3" fill="url(#lists_blue)"/>
+      <path d="M42 9.6h9.8m-9.2 2.9v18" stroke="#b5eeff" fill="none" stroke-width="1.9"/>
+      <rect x="43.1" y="15.2" width="7.6" height="13.6" rx="1.3" fill="#fff" stroke-width="1.6"/>
+      <path d="M41 34h11.9v4H41z" stroke="none" fill="#66cfff"/>
+    </g>
+    <rect x="3.8" y="42.7" width="56.4" height="6.6" rx="2.8" fill="url(#lists_white)"/>
+    <path d="M8 45.2h19.5" stroke="#fff" stroke-width="1.7"/>
+  </g>
+</svg>

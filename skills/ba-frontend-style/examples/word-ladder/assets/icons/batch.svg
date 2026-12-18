@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="54" viewBox="0 0 64 54">
+  <title>批量查询</title>
+  <defs>
+    <linearGradient id="batch_sky" x1=".3" x2=".65" y2="1">
+      <stop stop-color="#a9f2ff"/><stop offset=".58" stop-color="#54d9ff"/><stop offset="1" stop-color="#3394d8"/>
+    </linearGradient>
+    <linearGradient id="batch_white" x1=".3" x2=".65" y2="1">
+      <stop stop-color="#ffffff"/><stop offset=".58" stop-color="#f3fbff"/><stop offset="1" stop-color="#b8dafa"/>
+    </linearGradient>
+    <linearGradient id="batch_sun" x1=".3" x2=".65" y2="1">
+      <stop stop-color="#fff785"/><stop offset=".58" stop-color="#ffdf30"/><stop offset="1" stop-color="#ffad26"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="32" cy="49" rx="24" ry="2.8" fill="#2d598d" opacity=".17"/>
+  <g stroke="#21486f" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+    <g transform="rotate(-11 27 26)">
+      <rect x="9" y="7" width="33.9" height="39.4" rx="3.4" fill="url(#batch_sky)"/>
+      <path d="M12 11v25" stroke="#fbffff" stroke-width="1.8"/>
+    </g>
+    <rect x="16.8" y="7.4" width="35.9" height="41.3" rx="3.4" fill="#69b3db"/>
+    <rect x="16.8" y="4.8" width="35.9" height="41.3" rx="3.4" fill="url(#batch_white)" stroke-width="2.1"/>
+    <path d="M18 15V8.3A2.3 2.3 0 0 1 20.3 6h29a2.2 2.2 0 0 1 2.2 2.2V15Z" fill="url(#batch_sky)" stroke="none"/>
+    <path d="M17 15h35.5" stroke-width="1.8"/>
+    <path d="M21.8 10.4H34" stroke="#fff" stroke-width="2"/>
+    <path d="m21.9 23.7 2.9 3.1 5-6.4m-7.9 14.9 2.9 3.1 5-6.4" stroke="#128ee1" stroke-width="3.4" fill="none"/>
+    <path d="M35.2 24h10.6M35.2 35.6H39" stroke-width="2.9"/>
+    <path d="m48.2 23-9 14h7l-3.1 13.1L59.3 32H52l6.4-9Z" fill="url(#batch_sun)" stroke-width="2.2"/>
+    <path d="m49 26-4.7 7.3" fill="none" stroke="#fff" stroke-width="1.9"/>
+  </g>
+</svg>

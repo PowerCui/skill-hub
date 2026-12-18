@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="54" viewBox="0 0 64 54">
+  <title>查词</title>
+  <defs>
+    <linearGradient id="search_sky" x1=".3" x2=".65" y2="1">
+      <stop stop-color="#a9f2ff"/><stop offset=".58" stop-color="#54d9ff"/><stop offset="1" stop-color="#3394d8"/>
+    </linearGradient>
+    <linearGradient id="search_white" x1=".3" x2=".65" y2="1">
+      <stop stop-color="#ffffff"/><stop offset=".58" stop-color="#f3fbff"/><stop offset="1" stop-color="#b8dafa"/>
+    </linearGradient>
+    <linearGradient id="search_sun" x1=".3" x2=".65" y2="1">
+      <stop stop-color="#fff785"/><stop offset=".58" stop-color="#ffdf30"/><stop offset="1" stop-color="#ffad26"/>
+    </linearGradient>
+    <linearGradient id="search_blue" x1=".3" x2=".65" y2="1">
+      <stop stop-color="#4fbcfa"/><stop offset=".58" stop-color="#2784e8"/><stop offset="1" stop-color="#1953a8"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="32" cy="49" rx="24" ry="2.8" fill="#2d598d" opacity=".17"/>
+  <g stroke="#21486f" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+    <g transform="rotate(-9 28 25)">
+      <rect x="9" y="10" width="34" height="35" rx="4.5" fill="#6caeea"/>
+      <rect x="9" y="7" width="34" height="35" rx="4.5" fill="url(#search_white)" stroke-width="2.1"/>
+      <path d="M14 11v27" stroke="#65c8ff" stroke-width="2.3"/>
+    </g>
+    <path d="m35.9 33.4 5.6-5.5 12.8 12.5-5.7 6.2Z" fill="#2a88cb"/>
+    <g transform="rotate(-44 49 40)">
+      <rect x="43.4" y="31" width="11.3" height="20.4" rx="3.2" fill="url(#search_blue)"/>
+      <path d="M44.6 36.1h8.9v4.7h-8.9z" stroke="none" fill="#ffe343"/>
+      <path d="M46.3 33.5v12.7" stroke="#fff" stroke-width="1.6" opacity=".83"/>
+    </g>
+    <circle cx="29" cy="23.1" r="19.5" fill="url(#search_sky)"/>
+    <circle cx="29" cy="23.1" r="14.8" fill="url(#search_white)" stroke-width="1.8"/>
+    <path d="M11.9 23.3A17 17 0 0 1 30 6" stroke="#fff" fill="none" stroke-width="2.1"/>
+    <path d="M18.3 30.6a13 13 0 0 1 19-17.4Z" fill="#b1ecff" stroke="none"/>
+    <path d="M21.8 31.1 28 15.4h2l6.2 15.7M24 26.4h10.1" fill="none" stroke-width="3.7"/>
+    <path d="m51.3 3.1 2.4 6.1 5.8 2.5-5.8 2.4-2.4 6.2-2.5-6.2-5.9-2.4 5.9-2.5Z" fill="url(#search_sun)" stroke-width="1.8"/>
+  </g>
+</svg>
