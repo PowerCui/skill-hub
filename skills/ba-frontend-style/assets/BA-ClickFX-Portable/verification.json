@@ -1,0 +1,318 @@
+{
+  "version": "1.2.0",
+  "date": "2026-12-20",
+  "default_profile": "Web",
+  "format": "RGBA8 Screen layer, before host composition",
+  "environment": {
+    "windows": "Windows x64, MSVC, RTX 5080, D3D11 hardware / WARP, WGL, ANGLE GLES, CPU",
+    "linux": "Debian 12 x86_64, GCC 12, Mesa EGL llvmpipe GL / GLES, CPU"
+  },
+  "tests": {
+    "windows": {
+      "passed": 11,
+      "skipped": [
+        "egl_desktop unavailable on Windows ANGLE. Desktop GL tested via WGL."
+      ]
+    },
+    "linux": {
+      "passed": 8
+    }
+  },
+  "web": {
+    "comparison": "1.2.0 vs 1.1.0 on each respective backend, geometry and RGBA8",
+    "cases": {
+      "boundary": 31,
+      "click": 47,
+      "drag": 58,
+      "hd": 46,
+      "hover": 76,
+      "repeat": 63,
+      "stress": 83,
+      "theme": 42
+    },
+    "frames": 3568,
+    "byte_exact": 3568,
+    "backends": {
+      "win": {
+        "cpu": {
+          "frames": 446,
+          "mismatch": 0,
+          "examples": []
+        },
+        "d3d": {
+          "frames": 446,
+          "mismatch": 0,
+          "examples": []
+        },
+        "gl": {
+          "frames": 446,
+          "mismatch": 0,
+          "examples": []
+        },
+        "gles": {
+          "frames": 446,
+          "mismatch": 0,
+          "examples": []
+        },
+        "warp": {
+          "frames": 446,
+          "mismatch": 0,
+          "examples": []
+        }
+      },
+      "linux": {
+        "cpu": {
+          "frames": 446,
+          "mismatch": 0,
+          "examples": []
+        },
+        "egl": {
+          "frames": 446,
+          "mismatch": 0,
+          "examples": []
+        },
+        "gles": {
+          "frames": 446,
+          "mismatch": 0,
+          "examples": []
+        }
+      }
+    }
+  },
+  "unity": {
+    "reference": "Unity 2021.3.45f1, URP 12.1.15, 1950 x 1097 opaque black, verified PNG hashes",
+    "independent_click_ms": [
+      50,
+      100,
+      110,
+      120,
+      130,
+      140,
+      150,
+      180,
+      250,
+      450
+    ],
+    "fixed_particle_subset_ms": [
+      50,
+      100,
+      120,
+      250,
+      450
+    ],
+    "checks": "Click statistics, extra pixel gates for external fixed geometry. The five fixed samples reuse five images from the ten click times.",
+    "result": {
+      "win-warp": {
+        "display_passed": 10,
+        "fixed_passed": 5,
+        "fixed_max_rgb8_mae": 0.012691489610359255,
+        "fixed_max_pixels_over_32": 19
+      },
+      "win-d3d": {
+        "display_passed": 10,
+        "fixed_passed": 5,
+        "fixed_max_rgb8_mae": 0.012361607803722663,
+        "fixed_max_pixels_over_32": 19
+      },
+      "win-cpu": {
+        "display_passed": 10,
+        "fixed_passed": 5,
+        "fixed_max_rgb8_mae": 0.01283936766161014,
+        "fixed_max_pixels_over_32": 19
+      },
+      "win-gl": {
+        "display_passed": 10,
+        "fixed_passed": 5,
+        "fixed_max_rgb8_mae": 0.012361607803722663,
+        "fixed_max_pixels_over_32": 19
+      },
+      "win-gles": {
+        "display_passed": 10,
+        "fixed_passed": 5,
+        "fixed_max_rgb8_mae": 0.012361607803722663,
+        "fixed_max_pixels_over_32": 19
+      },
+      "linux-cpu": {
+        "display_passed": 10,
+        "fixed_passed": 5,
+        "fixed_max_rgb8_mae": 0.01283936766161014,
+        "fixed_max_pixels_over_32": 19
+      },
+      "linux-gl": {
+        "display_passed": 10,
+        "fixed_passed": 5,
+        "fixed_max_rgb8_mae": 0.013431347342012793,
+        "fixed_max_pixels_over_32": 20
+      },
+      "linux-gles": {
+        "display_passed": 10,
+        "fixed_passed": 5,
+        "fixed_max_rgb8_mae": 0.014282620043786862,
+        "fixed_max_pixels_over_32": 20
+      }
+    },
+    "warp_comparison": {
+      "unity": {
+        "comparisons": 945,
+        "exact_rgba": 364,
+        "exact_geometry": 945,
+        "visibility_matches": 945,
+        "maxima": {
+          "rgb_mae": 0.02205177589699074,
+          "alpha_mae": 0.038920084635416664,
+          "max_rgb": 255,
+          "over32": 7
+        }
+      },
+      "extra": {
+        "comparisons": 3122,
+        "exact_rgba": 800,
+        "exact_geometry": 3122,
+        "visibility_matches": 3122,
+        "maxima": {
+          "rgb_mae": 0.05684318917328626,
+          "alpha_mae": 0.09248896734333628,
+          "max_rgb": 255,
+          "over32": 8
+        }
+      }
+    },
+    "warp_scope": "unity: 10 clicks, 5 fixed and 120 continuous. extra: 446 frames in eight scenes. RGBA8 statistics vs this library's WARP. No Unity ground truth for continuous sequences.",
+    "limitations": "Independent random stream and material batching. No claim of pixel identity. No editor replay or mobile tests."
+  },
+  "historical_web_baseline_1_1_0": {
+    "version": "1.1.0",
+    "date": "2026-12-17",
+    "pull_request": "https://github.com/CialloKing/ba-click-fx/pull/4",
+    "head": "9957573b34ac0151512c3288c983d70c52b0874b",
+    "reference": "CialloKing/ba-click-fx 1.3.15 @ a803ab2bf52e771a297603d258a7e350aef265b3",
+    "format": "RGBA8 top-down, independent screen payload, pre-host composition",
+    "hardware": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5080 (0x00002C02) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "windows_driver": "610.88",
+    "cases": {
+      "boundary": 31,
+      "click": 47,
+      "drag": 58,
+      "hd": 46,
+      "hover": 76,
+      "repeat": 63,
+      "stress": 83,
+      "theme": 42
+    },
+    "windows_x64_msvc": {
+      "cpu": {
+        "frames": 446,
+        "bytes": 795201832,
+        "geometry_frames": 446,
+        "geometry_exact": 446,
+        "exact": 111,
+        "changed": 2048636,
+        "over_one": 584,
+        "over_ten": 14,
+        "max_error": 207,
+        "absolute_sum": 2051479,
+        "mae": 0.0025798217728452114
+      },
+      "d3d": {
+        "frames": 446,
+        "bytes": 795201832,
+        "geometry_frames": 446,
+        "geometry_exact": 446,
+        "exact": 446,
+        "changed": 0,
+        "over_one": 0,
+        "over_ten": 0,
+        "max_error": 0,
+        "absolute_sum": 0,
+        "mae": 0.0
+      },
+      "gl": {
+        "frames": 446,
+        "bytes": 795201832,
+        "geometry_frames": 446,
+        "geometry_exact": 446,
+        "exact": 446,
+        "changed": 0,
+        "over_one": 0,
+        "over_ten": 0,
+        "max_error": 0,
+        "absolute_sum": 0,
+        "mae": 0.0
+      },
+      "gles": {
+        "frames": 446,
+        "bytes": 795201832,
+        "geometry_frames": 446,
+        "geometry_exact": 446,
+        "exact": 446,
+        "changed": 0,
+        "over_one": 0,
+        "over_ten": 0,
+        "max_error": 0,
+        "absolute_sum": 0,
+        "mae": 0.0
+      }
+    },
+    "debian12_x64_gcc12_mesa_llvmpipe": {
+      "cpu": {
+        "frames": 446,
+        "bytes": 795201832,
+        "geometry_frames": 446,
+        "geometry_exact": 446,
+        "exact": 111,
+        "changed": 2048636,
+        "over_one": 584,
+        "over_ten": 14,
+        "max_error": 207,
+        "absolute_sum": 2051479,
+        "mae": 0.0025798217728452114
+      },
+      "egl": {
+        "frames": 446,
+        "bytes": 795201832,
+        "geometry_frames": 446,
+        "geometry_exact": 446,
+        "exact": 97,
+        "changed": 4605506,
+        "over_one": 111352,
+        "over_ten": 3697,
+        "max_error": 255,
+        "absolute_sum": 4986030,
+        "mae": 0.006270144005402644
+      },
+      "gles": {
+        "frames": 446,
+        "bytes": 795201832,
+        "geometry_frames": 446,
+        "geometry_exact": 446,
+        "exact": 99,
+        "changed": 4489055,
+        "over_one": 112636,
+        "over_ten": 3612,
+        "max_error": 255,
+        "absolute_sum": 4875846,
+        "mae": 0.006131582956413511
+      }
+    },
+    "cpu_rgba_identical_between_windows_and_linux": true,
+    "tests": {
+      "windows": {
+        "passed": 11,
+        "skipped": [
+          "Desktop EGL not available on ANGLE (WGL tested)"
+        ]
+      },
+      "windows_cpu_only": 5,
+      "linux": 8,
+      "upstream_npm_run_check": "passed"
+    },
+    "cross_compiled_objects": [
+      "aarch64-linux-musl",
+      "aarch64-macos",
+      "x86_64-macos",
+      "x86-linux-musl"
+    ],
+    "snapshot_same_sha256_windows_linux_arm64_emulation": "10a6927922ebe57b197832cc71e40fd168e3c7637b92362d38f78eb729fcc21a",
+    "limitations": "Cross-compiled object files only on macOS and 32-bit Linux. ARM64 Linux snapshot ran under emulation. No mobile device test. CPU and Mesa differ from the reference at some pixels."
+  }
+}

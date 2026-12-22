@@ -1,5 +1,10 @@
 # 更新日志
 
+## 3.4.0 · 跨平台点击动效
+
+- 新增 [Portable 1.2.0](assets/BA-ClickFX-Portable/README.md)，可在 C++20 和 C ABI 中使用。默认保留 Web 行为，Unity 模式先画双环再叠加圆盘。网页仍使用原版 ba-click-fx 1.3.9。
+- 新增[原生接入指南和五帧示例](references/native-click.md)。可单独安装 [CialloKing/ba-click-fx-desktop](https://github.com/CialloKing/ba-click-fx-desktop) 的跨平台渲染 SDK，在构建示例时选用。
+
 ## 3.3.3 · 词梯交互示例
 
 - 新增 [词梯](examples/word-ladder/README.md)，可试用查词联想、分级详情、词表筛选和批量导出。

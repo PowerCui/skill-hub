@@ -14,13 +14,12 @@ This module derives the same `entries` from the captions contract instead:
 
     edl.json + segment_durations.json + caption_words.json + captions.json
                                    │
-                          timeline_derive.py + grouping.json
-                                   ▼
-                             timeline.json ──► generate-composition.py
+                                   timeline_derive.py + grouping.json
+                                           ▼
+                             timeline.json ──► downstream timeline consumers
 
-`generate-composition.py` does not change: it reads `timeline.json`, and only the
-producer of that file changes. That is what makes the replacement provable —
-same grouping in, byte-identical composition skeleton out.
+Downstream consumers read `timeline.json`; `timeline_derive.py` only updates
+the producer contract.
 
 `grouping.json` stays a creative decision and is NOT derivable from the EDL: one
 cut range can carry five visual steps, and one visual step can span a cut. What it
@@ -44,22 +43,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "_internal"))
+from _words import join_tokens as _join_matched_tokens, normalize as _normalize_words  # noqa: E402
 
 CAPTIONS_NAME = "captions.json"
 WORDS_NAME = "caption_words.json"
 EDIT_DEFAULT = "edl.json"
 
 # The ONLY step keys this module may drop. Everything else a grouping step
-# declares belongs to `generate-composition.py` and passes through untouched.
+# declares passes through untouched for downstream visual consumers.
 #
 # Why this is an exclusion set and not a whitelist: the step dict used to list
-# exactly the keys the generator was believed to read. That list drifted, and it
+# exactly the keys expected downstream. That list drifted, and it
 # dropped `mediaClips` + `mediaBox` — the whole picture track — while
-# `generate-composition.py --verify` still reported success, because verify counts
-# N videos when `mediaClips` exists and 1 section when it does not. A composition
-# with no media at all therefore looked exactly like a composition with no media
-# declared. An exclusion set cannot drift that way: forgetting to list a key
-# passes it through, which is the safe direction.
+# validation still reported success. An exclusion set cannot drift that way:
+# forgetting to list a key passes it through, which is the safe direction.
 OWNED_STEP_KEYS = frozenset({
     # recomputed from the cue binding
     "id", "chapterId", "chapterTitle", "step",
@@ -183,29 +180,27 @@ def _normalize_indices(indices, *, step_label: str) -> list[int]:
 
 
 def _stretch_to_measured(chapters: list[dict], measured_total_ms: int) -> None:
-    """Pin the spine to the measured cut and close the cue gaps between steps.
-
-    Two defects share this fix, and both are invisible until something renders:
-
-    * the first cue starts at ~0.3s and the last cue ends before the audio does
-      (the cut has head/tail pads), so a cue-span total is SHORT by ~0.35s and
-      every clip after the first sits early;
-    * consecutive steps have a cue gap between them, so each clip ends before the
-      next begins — the film flashes black at the seam (2026-10-17: 7 segments,
-      3.40s, caught only after a full render by verify_delivery's black budget).
-
-    Steps stay a partition of the film: first step starts at 0, each step ends
-    where the next one starts, the last ends at the measured total.
-    """
+    """Pin the spine to the measured cut and close the cue gaps between steps."""
     steps = [st for ch in chapters for st in ch["steps"]]
     if not steps:
         return
+    total = int(measured_total_ms)
+    if total <= steps[-1]["startMs"]:
+        raise ValueError(
+            f"measured_total_ms ({total}) must exceed last step startMs ({steps[-1]['startMs']})"
+        )
     steps[0]["startMs"] = 0
     for cur, nxt in zip(steps, steps[1:]):
+        if nxt["startMs"] < cur["startMs"]:
+            raise ValueError(
+                f"steps out of chronological order: {cur['id']}@{cur['startMs']}ms > {nxt['id']}@{nxt['startMs']}ms"
+            )
         cur["endMs"] = nxt["startMs"]
-    steps[-1]["endMs"] = max(steps[-1]["endMs"], measured_total_ms)
+    steps[-1]["endMs"] = total
     for st in steps:
         st["durationMs"] = st["endMs"] - st["startMs"]
+        if st["durationMs"] <= 0:
+            raise ValueError(f"step {st['id']} has non-positive durationMs={st['durationMs']}")
 
 
 def _measured_total_ms(edit_dir: Path, edl_path: Path | None = None
@@ -231,22 +226,44 @@ def build_timeline(entries: list[dict], grouping: dict,
         title = chapter.get("title") or chapter_id
         steps: list[dict] = []
         durations: list[int] = []
+        prev_start = -1
         for step_idx, step in enumerate(chapter.get("steps", [])):
             label = f"{chapter_id} step {step_idx}"
-            raw = step.get("cueIndices", step.get("srtIndices"))
-            indices = _normalize_indices(raw, step_label=label)
-            selected = []
-            for idx in indices:
-                if idx < 0 or idx >= len(entries):
-                    raise ValueError(f"{label} references missing cue index {idx}")
-                selected.append(entries[idx])
-            start = selected[0]["startMs"]
-            end = selected[-1]["endMs"]
-            caption = " ".join(item["text"] for item in selected).strip()
-            segments = sorted({item["segment"] for item in selected})
-            words = [w for item in selected for w in item["wordIndices"]]
+            if step.get("speechless"):
+                if "startMs" not in step or ("endMs" not in step and "durationMs" not in step):
+                    raise ValueError(f"{label} speechless slot requires startMs and endMs/durationMs")
+                start = int(step["startMs"])
+                end = int(step["endMs"]) if "endMs" in step else start + int(step["durationMs"])
+                if end <= start:
+                    raise ValueError(f"{label} speechless slot has endMs <= startMs ({start}..{end})")
+                indices = []
+                caption = str(step.get("caption") or "")
+                segments = list(step.get("segments") or [])
+                words = []
+                src_range = step.get("sourceRange") or [0.0, 0.0]
+            else:
+                raw = step.get("cueIndices", step.get("srtIndices"))
+                indices = _normalize_indices(raw, step_label=label)
+                selected = []
+                for idx in indices:
+                    if idx < 0 or idx >= len(entries):
+                        raise ValueError(f"{label} references missing cue index {idx}")
+                    selected.append(entries[idx])
+                start = selected[0]["startMs"]
+                end = selected[-1]["endMs"]
+                if end <= start:
+                    raise ValueError(f"{label} has endMs <= startMs ({start}..{end})")
+                caption = " ".join(item["text"] for item in selected).strip()
+                segments = sorted({item["segment"] for item in selected})
+                words = [w for item in selected for w in item["wordIndices"]]
+                src_range = [selected[0]["sourceRange"][0], selected[-1]["sourceRange"][1]]
+            if start < prev_start:
+                raise ValueError(
+                    f"{label} startMs ({start}) precedes previous step startMs ({prev_start})"
+                )
+            prev_start = start
             item = {
-                # --- unchanged: what generate-composition.py reads ---
+                # --- preserved timeline fields ---
                 "id": step.get("id") or "{}-{:03d}".format(chapter_id, step_idx + 1),
                 "chapterId": chapter_id,
                 "chapterTitle": title,
@@ -254,7 +271,7 @@ def build_timeline(entries: list[dict], grouping: dict,
                 "startMs": start,
                 "endMs": end,
                 "durationMs": end - start,
-                "caption": step.get("caption") or caption,
+                "caption": step.get("caption") if "caption" in step else caption,
                 "screenIntent": step.get("screenIntent", ""),
                 "visualModel": step.get("visualModel", ""),
                 "modelStructure": step.get("modelStructure", ""),
@@ -262,10 +279,10 @@ def build_timeline(entries: list[dict], grouping: dict,
                 "assetNeeds": step.get("assetNeeds", []),
                 # --- new: the cue/EDL binding the SRT could not express ---
                 "cueIndices": indices,
-                "cueRange": [indices[0], indices[-1]],
+                "cueRange": ([indices[0], indices[-1]] if indices else []),
                 "segments": segments,
                 "wordCount": len(words),
-                "sourceRange": [selected[0]["sourceRange"][0], selected[-1]["sourceRange"][1]],
+                "sourceRange": src_range,
                 "sourceBlueprintId": step.get("sourceBlueprintId"),
                 # --- new: the picture page this step shows, and how it composites
                 # into the film. `composite` / `personWindow` / `captionSafe` are
@@ -276,6 +293,8 @@ def build_timeline(entries: list[dict], grouping: dict,
                 "personWindow": step.get("personWindow"),
                 "captionSafe": step.get("captionSafe"),
             }
+            if step.get("speechless"):
+                item["speechless"] = True
             # Everything else the grouping declared passes through to the
             # generator. Deliberately after the literal above, so keys that are
             # already present keep their position and old timelines stay
@@ -362,10 +381,125 @@ def print_stats(entries: list[dict]) -> None:
             e["index"], e["durationMs"], e["segment"], e["text"][:52]))
 
 
+def _to_frame(seconds: float, fps: float) -> int:
+    return int(round(seconds * fps))
+
+
+def _load_words_readonly(edit_dir: Path, words_path: Path | None = None) -> dict:
+    path = (words_path or (edit_dir / WORDS_NAME)).resolve()
+    blob = _read_json(path)
+    if not isinstance(blob, dict) or not isinstance(blob.get("words"), list):
+        _fail(f"{path.name} must contain a words array")
+    return blob
+
+
+def find_word_matches(words_blob: dict, queries: list[str], *, fps: float = 30.0) -> dict:
+    """Find normalized contiguous word sequences in `caption_words.json`."""
+    raw_words = words_blob.get("words") or []
+    content_tokens: list[tuple[str, int, dict]] = []
+    for raw_idx, word in enumerate(raw_words):
+        norm = _normalize_words(str(word.get("text") or ""))
+        if norm:
+            content_tokens.append((norm, raw_idx, word))
+
+    stream_parts: list[str] = []
+    char_to_token: list[int] = []
+    token_starts: set[int] = set()
+    token_ends: set[int] = set()
+    offset = 0
+    for tok_idx, (norm, _, _) in enumerate(content_tokens):
+        token_starts.add(offset)
+        stream_parts.append(norm)
+        char_to_token.extend([tok_idx] * len(norm))
+        offset += len(norm)
+        token_ends.add(offset)
+    stream = "".join(stream_parts)
+
+    matches: list[dict] = []
+    for query in queries:
+        q_norm = _normalize_words(query)
+        if not q_norm:
+            continue
+        cursor = 0
+        while True:
+            pos = stream.find(q_norm, cursor)
+            if pos == -1:
+                break
+            end_pos = pos + len(q_norm)
+            if pos not in token_starts or end_pos not in token_ends:
+                cursor = pos + 1
+                continue
+            first_raw_idx = content_tokens[char_to_token[pos]][1]
+            last_raw_idx = content_tokens[char_to_token[end_pos - 1]][1]
+            first_word = raw_words[first_raw_idx]
+            last_word = raw_words[last_raw_idx]
+            start_sec = float(first_word["out_start"])
+            end_sec = float(last_word["out_end"])
+            segment_indices = sorted({
+                int(raw_words[i]["segment"])
+                for i in range(first_raw_idx, last_raw_idx + 1)
+            })
+            matches.append({
+                "query": query,
+                "matchedText": _join_matched_tokens(
+                    [str(raw_words[i].get("text") or "") for i in range(first_raw_idx, last_raw_idx + 1)]
+                ),
+                "startSec": start_sec,
+                "endSec": end_sec,
+                "startFrame": _to_frame(start_sec, fps),
+                "endFrame": _to_frame(end_sec, fps),
+                "segmentIndex": int(first_word["segment"]),
+                "segmentIndices": segment_indices,
+            })
+            cursor = end_pos
+    return {"fps": float(fps), "matches": matches}
+
+
+def build_anchors_payload(words_blob: dict, *, fps: float = 30.0) -> dict:
+    """Export full segment and word anchor summary from `caption_words.json`."""
+    segments = []
+    for seg in words_blob.get("segments") or []:
+        start_sec = float(seg.get("output_start", 0.0))
+        end_sec = float(seg.get("output_end", 0.0))
+        segments.append({
+            "segmentIndex": int(seg["index"]),
+            "source": seg.get("source"),
+            "startSec": start_sec,
+            "endSec": end_sec,
+            "startFrame": _to_frame(start_sec, fps),
+            "endFrame": _to_frame(end_sec, fps),
+            "wordCount": int(seg.get("word_count", 0)),
+        })
+    words = []
+    for word in words_blob.get("words") or []:
+        start_sec = float(word["out_start"])
+        end_sec = float(word["out_end"])
+        entry = {
+            "text": str(word["text"]),
+            "startSec": start_sec,
+            "endSec": end_sec,
+            "startFrame": _to_frame(start_sec, fps),
+            "endFrame": _to_frame(end_sec, fps),
+            "segmentIndex": int(word["segment"]),
+        }
+        if "segment_word" in word:
+            entry["segmentWordIndex"] = int(word["segment_word"])
+        if "transcript_index" in word:
+            entry["transcriptIndex"] = int(word["transcript_index"])
+        words.append(entry)
+    return {
+        "fps": float(fps),
+        "timelineSource": words_blob.get("timeline_source"),
+        "segments": segments,
+        "words": words,
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Derive timeline.json from the EDL, not from the SRT")
     ap.add_argument("edit_dir", type=Path)
     ap.add_argument("--edl", type=Path, default=None)
+    ap.add_argument("--words", type=Path, default=None, help="override caption_words.json path")
     ap.add_argument("--alignment", type=Path, default=None)
     ap.add_argument("--grouping", type=Path, default=None)
     ap.add_argument("--output-timeline", type=Path, default=None)
@@ -374,9 +508,36 @@ def main() -> int:
     ap.add_argument("--entries-only", action="store_true",
                     help="print the derived cue entries as JSON and exit")
     ap.add_argument("--stats", action="store_true")
+    ap.add_argument("--fps", type=float, default=30.0,
+                    help="frame rate for word/segment anchor queries (default: 30.0)")
+    ap.add_argument("--find-words", nargs="+", metavar="QUERY", default=None,
+                    help="read-only query for word/phrase timestamps and frames in caption_words.json")
+    ap.add_argument("--export-anchors", nargs="?", const="-", default=None, metavar="PATH",
+                    help="export full word & segment anchors to JSON file or '-' for stdout")
     args = ap.parse_args()
 
+    if args.fps <= 0:
+        ap.error("--fps must be positive")
+
     edit_dir = args.edit_dir.resolve()
+    if args.find_words is not None or args.export_anchors is not None:
+        words_blob = _load_words_readonly(edit_dir, args.words)
+        if args.find_words is not None:
+            print(json.dumps(find_word_matches(words_blob, args.find_words, fps=args.fps),
+                             ensure_ascii=False, indent=2))
+        if args.export_anchors is not None:
+            serialized = json.dumps(build_anchors_payload(words_blob, fps=args.fps),
+                                    ensure_ascii=False, indent=2)
+            if args.export_anchors == "-":
+                print(serialized)
+            else:
+                out_path = Path(args.export_anchors)
+                out_path.parent.mkdir(parents=True, exist_ok=True)
+                out_path.write_text(serialized + "\n", encoding="utf-8")
+                if args.find_words is None:
+                    print(f"Wrote anchors -> {out_path}")
+        if not any((args.entries_only, args.stats, args.output_timecode_map, args.grouping)):
+            return 0
     from _paths import timeline_file, check_timeline_output
     try:
         timeline_file(edit_dir)

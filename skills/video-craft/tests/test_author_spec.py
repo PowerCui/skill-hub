@@ -39,7 +39,7 @@ def minimal_author(*, g_count: int = 1, v_count: int = 1) -> str:
     return "\n".join(parts) + "\n"
 
 
-def style_card(slug: str = "line-art", *, guardrails: int = 1, extra_lines: int = 0) -> str:
+def style_card(slug: str = "line-art", *, guardrails: int = 1, extra_lines: int = 0, heading: str = "高频规则") -> str:
     lines = [
         f"## {slug} · 风格示例",
         "",
@@ -51,10 +51,10 @@ def style_card(slug: str = "line-art", *, guardrails: int = 1, extra_lines: int 
         "### 镜头与声画语法",
         "- 线条沿流程轴生长。",
         "",
-        "### 高频防线",
+        f"### {heading}",
     ]
     for i in range(1, guardrails + 1):
-        lines.append(f"- **防线 {i}**：可核查动作描述。")
+        lines.append(f"- **规则 {i}**：可核查动作描述。")
     for i in range(extra_lines):
         lines.append(f"- 补充说明行 {i + 1}")
     return "\n".join(lines) + "\n"
@@ -102,9 +102,13 @@ class RealSpecs(unittest.TestCase):
         for slug in ("line-art", "business-report", "collage", "concept-film", "lifestyle-cult", "studio-motion-ui"):
             self.assertIn(f"## {slug} ", text, f"style-spec.md 缺少风格节：{slug}")
         self.assertIn("风格领词（Style Leading Words）", text)
+        self.assertIn("### 高频规则", text)
+        self.assertNotIn("高频防线", text)
         self.assertIn("Single High-Contrast Accent", text)
         self.assertIsNone(re.search(r"(?<!Style\s)Leading\s+Words", text, re.IGNORECASE))
         self.assertIsNone(re.search(r"1920[x×]1080", text))
+        author_text = (ROOT / "references" / "author-spec.md").read_text(encoding="utf-8")
+        self.assertNotIn("全片型通用", author_text)
 
     def test_no_verbatim_author_quotes(self):
         """规则里不引原话：防止模型按字面理解偏差。"""
@@ -124,42 +128,43 @@ class DomainModelV3(unittest.TestCase):
     def test_glossary_defines_six_canonical_terms_and_retires_production_mode(self):
         glossary = (ROOT / "GLOSSARY.md").read_text(encoding="utf-8")
         self.assertIn("## Language", glossary)
-        self.assertIn("## Retired Terms", glossary)
-        language_part, retired_part = glossary.split("## Retired Terms", 1)
+        self.assertNotIn("## Retired Terms", glossary)
         for term in (
             "能力组合",
+            "画框（Frame）",
             "人声润色",
             "画面声景",
             "思维模型动效",
-            "轻量样镜定调",
+            "视觉自检（Visual QA）",
             "执行分镜",
-            "风格（Style）",
             "风格卡（Style Card）",
             "风格领词（Style Leading Words）",
             "视觉锚点（Visual Anchor）",
         ):
-            self.assertIn(f"**{term}", language_part, f"GLOSSARY.md Language 缺少规范术语：{term}")
-        self.assertNotIn("**生产模式", language_part)
-        self.assertIn("生产模式", retired_part)
+            self.assertIn(f"**{term}", glossary, f"GLOSSARY.md Language 缺少规范术语：{term}")
+        self.assertNotIn("**生产模式", glossary)
+        self.assertNotIn("**轻量样镜定调", glossary)
         active_defs = "\n".join(
-            ln for ln in language_part.splitlines() if not ln.strip().startswith("_Avoid_:")
+            ln for ln in glossary.splitlines() if not ln.strip().startswith("_Avoid_:")
         )
         self.assertNotIn("无声纯画面", active_defs)
         self.assertNotIn("画面成片必须 0 音轨", active_defs)
 
-    def test_adr_0005_exists_and_updates_0002_0004_status(self):
+    def test_adrs_0001_to_0004_exist_and_are_accepted(self):
         adr_dir = ROOT / "docs" / "adr"
-        adr5 = adr_dir / "0005-composable-capabilities-segment-splicing-and-visual-soundscape.md"
-        self.assertTrue(adr5.is_file(), "缺少 ADR-0005")
-        adr5_text = adr5.read_text(encoding="utf-8")
-        self.assertIn("**Status**: accepted", adr5_text)
-        for keyword in ("能力组合", "按段分流", "人声润色", "画面声景", "ADR-0002", "ADR-0004"):
-            self.assertIn(keyword, adr5_text)
-
-        adr2_text = (adr_dir / "0002-four-tier-visual-grammar-and-builtin-quality-gate.md").read_text(encoding="utf-8")
-        adr4_text = (adr_dir / "0004-split-delivery-default-and-chat-approval-gate.md").read_text(encoding="utf-8")
-        self.assertIn("partially superseded by ADR-0005", adr2_text)
-        self.assertIn("partially superseded by ADR-0005", adr4_text)
+        expected_adrs = {
+            "0001-single-remotion-engine-and-shared-runtime-shell.md": ("Remotion", "共享 Remotion 运行环境"),
+            "0002-rational-media-spine-timeline-and-dual-cut-boundaries.md": ("统一时间轴", "词界精剪"),
+            "0003-split-review-feedback-from-dual-channel-export-approval.md": ("审阅意见", "出片授权"),
+            "0004-three-piece-split-delivery-over-nle-project-export.md": ("人声润色", "画面声景"),
+        }
+        for filename, keywords in expected_adrs.items():
+            path = adr_dir / filename
+            self.assertTrue(path.is_file(), f"缺少 ADR：{filename}")
+            text = path.read_text(encoding="utf-8")
+            self.assertIn("status: accepted", text, f"{filename} 未标记 status: accepted")
+            for kw in keywords:
+                self.assertIn(kw, text, f"{filename} 缺少关键词 {kw}")
 
 
 class MechanicalDefects(unittest.TestCase):
@@ -192,21 +197,38 @@ class MechanicalDefects(unittest.TestCase):
         spec_dir = make_specs(self.tmp, author, minimal_styles())
         self.assertTrue(any("不存在" in p for p in spec_lint.lint(spec_dir, SKILL_ROOT)))
 
-    def test_unknown_style_slug_is_reported(self):
-        styles = "## made-up-style · 编的\n\n" + style_card("made-up-style").split("\n", 1)[1]
-        spec_dir = make_specs(self.tmp, minimal_author(), styles)
-        self.assertTrue(any("未知风格节" in p for p in spec_lint.lint(spec_dir, SKILL_ROOT)))
+    def test_dynamic_style_declaration_and_inventory_mismatch(self):
+        # A brand-new well-formed style section is accepted dynamically without editing spec_lint.py
+        standalone_new = style_card("made-up-style")
+        spec_dir = make_specs(self.tmp, minimal_author(), standalone_new)
+        self.assertEqual(spec_lint.lint(spec_dir, SKILL_ROOT), [])
+
+        # When `## 风格清单` table is present, an undeclared section or missing section is reported
+        mismatched = (
+            "## 风格清单\n\n| slug | 风格 |\n|---|---|\n| `line-art` | 线稿 |\n| `missing-card` | 缺卡 |\n\n"
+            + style_card("line-art")
+            + "\n"
+            + style_card("made-up-style")
+        )
+        spec_dir = make_specs(self.tmp, minimal_author(), mismatched)
+        problems = spec_lint.lint(spec_dir, SKILL_ROOT)
+        self.assertTrue(any("made-up-style" in p for p in problems), problems)
+        self.assertTrue(any("missing-card" in p for p in problems), problems)
 
     def test_missing_style_subsection_and_caps_are_reported(self):
-        # Missing 高频防线
+        # Missing 高频规则 (and legacy 高频防线 read-compatibility)
         bad_card = "## line-art · 线稿\n\n### 风格领词（Style Leading Words）\n- **A**：a\n- **B**：b\n- **C**：c\n\n### 镜头与声画语法\n- x\n"
         spec_dir = make_specs(self.tmp, minimal_author(), bad_card)
-        self.assertTrue(any("高频防线" in p for p in spec_lint.lint(spec_dir, SKILL_ROOT)))
+        self.assertTrue(any("高频规则" in p for p in spec_lint.lint(spec_dir, SKILL_ROOT)))
 
-        # Guardrail cap > 4
+        legacy_compat_styles = "## 风格清单\n\n| slug | 风格 |\n|---|---|\n| `line-art` | 线稿 |\n\n" + style_card("line-art", heading="高频防线")
+        spec_dir_legacy = make_specs(self.tmp, minimal_author(), legacy_compat_styles)
+        self.assertEqual(spec_lint.lint(spec_dir_legacy, SKILL_ROOT), [])
+
+        # Guardrail/rule cap > 4
         too_many_guards = style_card("line-art", guardrails=5)
         spec_dir = make_specs(self.tmp, minimal_author(), too_many_guards)
-        self.assertTrue(any("防线" in p and "上限" in p for p in spec_lint.lint(spec_dir, SKILL_ROOT)))
+        self.assertTrue(any("高频规则" in p and "上限" in p for p in spec_lint.lint(spec_dir, SKILL_ROOT)))
 
         # Style card line cap > 45
         too_long = style_card("line-art", guardrails=2, extra_lines=40)

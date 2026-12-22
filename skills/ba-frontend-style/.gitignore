@@ -8,3 +8,9 @@ __pycache__/
 *.zip
 node_modules/
 .DS_Store
+/build/
+/assets/BA-ClickFX-Portable/build/
+/assets/BA-ClickFX-Portable/sdk/
+/assets/BA-ClickFX-Portable/reference/
+/assets/BA-ClickFX-Portable/results/
+/examples/native-click/build/

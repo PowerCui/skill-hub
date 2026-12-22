@@ -71,13 +71,12 @@ class StageShells(unittest.TestCase):
         self._tmp.cleanup()
 
     def test_help_is_available(self):
-        for script in ("stage_cut.py", "stage_deliver.py"):
-            self.assertEqual(run(script, "--help").returncode, 0, script)
+        self.assertEqual(run("stage_cut.py", "--help").returncode, 0)
+        self.assertFalse((ROOT / "helpers" / "_internal" / "stage_deliver.py").exists())
 
     def test_missing_project_is_a_prerequisite_not_a_crash(self):
-        for script in ("stage_cut.py", "stage_deliver.py"):
-            proc = run(script, "status", "--project", str(self.project / "nope"))
-            self.assertEqual(proc.returncode, 2, proc.stderr)
+        proc = run("stage_cut.py", "status", "--project", str(self.project / "nope"))
+        self.assertEqual(proc.returncode, 2, proc.stderr)
 
     def test_status_is_machine_readable(self):
         proc = run("stage_cut.py", "status", "--project", str(self.project), "--json")
@@ -97,23 +96,6 @@ class StageShells(unittest.TestCase):
         proc = run("stage_cut.py", "apply", "--project", str(self.project))
         self.assertEqual(proc.returncode, 2)
         self.assertIn("selections.json", proc.stderr)
-
-    def test_deliver_fingerprint_requires_subaction(self):
-        proc = run("stage_deliver.py", "fingerprint", "--project", str(self.project))
-        self.assertEqual(proc.returncode, 2)
-        self.assertIn("--fingerprint-action", proc.stderr)
-
-    def test_verify_forwards_no_audio_and_run_rejects_it(self):
-        sys.path.insert(0, str(ROOT / "helpers"))
-        sys.path.insert(0, str(ROOT / "helpers" / "_internal"))
-        import stage_deliver
-        calls = []
-        with patch.object(stage_deliver.Stage, "run", side_effect=lambda *args: calls.append(args) or 0), redirect_stdout(io.StringIO()):
-            self.assertEqual(stage_deliver.main(["verify", "--project", str(self.project), "--no-audio"]), 0)
-        self.assertIn("--no-audio", calls[0])
-        proc = run("stage_deliver.py", "run", "--project", str(self.project), "--no-audio", "--json")
-        self.assertEqual(proc.returncode, 2)
-        self.assertIn("verify", json.loads(proc.stdout)["error"])
 
     def test_prepare_without_edl_does_not_send_user_to_review(self):
         sys.path.insert(0, str(ROOT / "helpers"))
@@ -135,16 +117,6 @@ class StageShells(unittest.TestCase):
         data = json.loads(proc.stdout)
         self.assertFalse(data["state"]["preview_current"])
         self.assertFalse(data["state"]["stage_complete"])
-
-    def test_existing_delivery_files_do_not_imply_capture_is_safe(self):
-        (self.project / "review").mkdir()
-        (self.project / "review/review-submissions.json").write_text('{}')
-        (self.project / "成品").mkdir()
-        (self.project / "成品/failed-report.json").write_text('{"ok":false}')
-        proc = run("stage_deliver.py", "status", "--project", str(self.project), "--json")
-        data = json.loads(proc.stdout)
-        self.assertFalse(data["state"]["stage_complete"])
-        self.assertNotIn("fingerprint capture", data["next"])
 
     def test_preview_current_matches_canonical_edl_digest_across_path_and_whitespace_changes(self):
         sys.path.insert(0, str(ROOT / "helpers" / "_internal"))
@@ -349,7 +321,7 @@ class StageCutSeedAsrAndReviewTests(unittest.TestCase):
             ("transcribe.py", "--edit-dir", self.project / "edit", "--audio-track", "0", "--backend", "scribe", str(self.source)),
         )
 
-    def test_explicit_backends_passthrough_and_ark_warns(self):
+    def test_explicit_backends_passthrough_and_ark_rejected(self):
         sys.path.insert(0, str(ROOT / "helpers"))
         sys.path.insert(0, str(ROOT / "helpers" / "_internal"))
         import os
@@ -360,7 +332,6 @@ class StageCutSeedAsrAndReviewTests(unittest.TestCase):
                 ("seedasr", ("transcribe_seedasr.py", "--edit-dir", self.project / "edit", str(self.source))),
                 ("scribe", ("transcribe.py", "--edit-dir", self.project / "edit", "--audio-track", "0", "--backend", "scribe", str(self.source))),
                 ("mlx", ("transcribe.py", "--edit-dir", self.project / "edit", "--audio-track", "0", "--backend", "mlx", str(self.source))),
-                ("ark", ("transcribe.py", "--edit-dir", self.project / "edit", "--audio-track", "0", "--backend", "ark", str(self.source))),
             ):
                 calls = []
                 output = io.StringIO()
@@ -371,10 +342,23 @@ class StageCutSeedAsrAndReviewTests(unittest.TestCase):
                 self.assertEqual(rc, 0, backend)
                 self.assertEqual(calls[0], expected_first, backend)
                 payload = json.JSONDecoder().raw_decode(output.getvalue()[output.getvalue().index("{"):])[0]
-                if backend == "ark":
-                    self.assertTrue(any("GOTCHAS #1" in n for n in payload["notes"]))
-                else:
-                    self.assertFalse(any("GOTCHAS #1" in n for n in payload["notes"]))
+                self.assertFalse(any("GOTCHAS #1" in n for n in payload["notes"]))
+
+        proc_stage = subprocess.run(
+            [PYTHON, str(ROOT / "helpers" / "stage_cut.py"), "prepare",
+             "--project", str(self.project), "--source", str(self.source), "--backend", "ark"],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(proc_stage.returncode, 2, proc_stage.stdout + proc_stage.stderr)
+        self.assertIn("invalid choice", proc_stage.stderr)
+
+        proc_tx = subprocess.run(
+            [PYTHON, str(ROOT / "helpers" / "_internal" / "transcribe.py"),
+             str(self.source), "--edit-dir", str(self.project / "edit"), "--backend", "ark"],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(proc_tx.returncode, 2, proc_tx.stdout + proc_tx.stderr)
+        self.assertIn("invalid choice", proc_tx.stderr)
 
     def test_legacy_transcribe_auto_missing_key_never_falls_back_to_ark(self):
         proc = subprocess.run(
@@ -393,16 +377,15 @@ class StageCutSeedAsrAndReviewTests(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "helpers" / "_internal"))
         import transcribe
 
+        self.assertFalse(hasattr(transcribe, "transcribe_ark"))
         edit = self.project / "edit"
         with patch.object(transcribe, "count_audio_tracks", return_value=1), \
                 patch.object(transcribe, "check_quota", return_value=(10.0, 100.0)), \
-                patch.object(transcribe, "transcribe_ark") as mock_ark, \
                 patch.object(transcribe, "transcribe_mlx") as mock_mlx:
             with self.assertRaises(SystemExit) as ctx:
                 transcribe.transcribe_one(self.source, edit, api_key="fake-key", backend="auto", verbose=False)
             self.assertIn("transcribe_seedasr.py", str(ctx.exception))
             self.assertIn("--backend mlx", str(ctx.exception))
-            mock_ark.assert_not_called()
             mock_mlx.assert_not_called()
 
         with patch.object(transcribe, "count_audio_tracks", return_value=1), \
@@ -410,13 +393,11 @@ class StageCutSeedAsrAndReviewTests(unittest.TestCase):
                 patch.object(transcribe, "extract_audio", side_effect=lambda _s, dst, _t=0: Path(dst).write_bytes(b"RIFF")), \
                 patch.object(transcribe, "silence_guard"), \
                 patch.object(transcribe, "call_scribe", side_effect=RuntimeError("Scribe returned 401: invalid")), \
-                patch.object(transcribe, "transcribe_ark") as mock_ark, \
                 patch.object(transcribe, "transcribe_mlx") as mock_mlx:
             with self.assertRaises(RuntimeError) as ctx2:
                 transcribe.transcribe_one(self.source, edit, api_key="fake-key", backend="auto", verbose=False)
             self.assertIn("transcribe_seedasr.py", str(ctx2.exception))
             self.assertIn("--backend mlx", str(ctx2.exception))
-            mock_ark.assert_not_called()
             mock_mlx.assert_not_called()
 
     def test_legacy_transcribe_explicit_mlx_runs_without_scribe_key(self):

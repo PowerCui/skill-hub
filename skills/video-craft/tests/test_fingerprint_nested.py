@@ -35,8 +35,8 @@ fingerprint = _load("state_fingerprint")
 class NestedDeliverables(unittest.TestCase):
     def test_source_deletion_nested_css_and_selected_external_audio_are_tracked(self):
         with tempfile.TemporaryDirectory() as tmp:
-            project=Path(tmp); (project/'composition/src').mkdir(parents=True); (project/'成品').mkdir()
-            css=project/'composition/src/style.css'; css.write_bytes(b'old')
+            project=Path(tmp); (project/'remotion/src').mkdir(parents=True); (project/'成品').mkdir()
+            css=project/'remotion/src/style.css'; css.write_bytes(b'old')
             audio=project/'external.wav'; audio.write_bytes(b'voice')
             report=project/'成品'/f'{project.name}_核验报告.json'
             report.write_text(json.dumps({'input_identities':{'audio':fingerprint.entry(audio)}}))
@@ -57,6 +57,8 @@ class NestedDeliverables(unittest.TestCase):
             srt = out / "final.srt"
             srt.write_text("1\n00:00:00,000 --> 00:00:01,000\nold\n", encoding="utf-8")
             saved = fingerprint.capture(project)
+            self.assertNotIn("pages", saved)
+            self.assertFalse(hasattr(fingerprint, "head_revisions"))
             paths = {d["path"] for d in saved["deliverables"]}
             self.assertTrue(any(p.endswith("subtitles/final.srt") for p in paths), paths)
 

@@ -1,16 +1,17 @@
 ---
 name: ba-frontend-style
-description: 将现有网页、桌面程序或游戏工具的前端改成蔚蓝档案（Blue Archive / BA）风格。结合 AzureArchive 的 Unity/NGUI 资源研究及 BA-style-homepage/ba-click-fx 的实现，应用藏青与天蓝配色、分层斜面、圆体标题、几何底纹和轻快反馈；提供按钮、选择控件、设置界面与底部图标栏的多变体形式。适用于 BA 主题、皮肤和界面改造；剧情工程创作不属于本技能。
+description: 将现有网页、桌面程序或游戏工具的前端改成蔚蓝档案（Blue Archive / BA）风格。结合 AzureArchive 的 Unity/NGUI 资源研究及 BA-style-homepage/ba-click-fx 的实现，应用藏青与天蓝配色、分层斜面、圆体标题、几何底纹和轻快反馈，提供按钮、选择控件、设置界面与底部图标栏的多变体形式。原生应用可选 C++20 和 C ABI 点击动效，支持 Portable 与 ba-click-fx-desktop 渲染 SDK。适用于 BA 主题、皮肤和界面改造。剧情工程创作不属于本技能。
+metadata:
+  version: "3.4.0"
 category: content
 tags: [blue-archive, ui-theme, frontend-styling, css, click-fx, motion]
-version: 3.3.3
+version: 3.4.0
 author: Tommhy0
 license: MIT
 ---
-
 # BA 前端风格
 
-**本仓库是 v3.3.3 公开净版。** 示范中的背景、图集部件与音效是新绘制或合成替代件；实际演示不依赖研究用程序。若后文提到原始提取件、角色图或机器路径，那是当地研究版的证据，不是公开包的依赖。
+**本仓库是 v3.4.0 公开净版。** 示范中的背景、图集部件与音效是新绘制或合成替代件；实际演示不依赖研究用程序。若后文提到原始提取件、角色图或机器路径，那是当地研究版的证据，不是公开包的依赖。
 
 把风格应用到用户已有产品：保留业务结构、路由、数据和交互语义，先找主题变量与公共组件的入口，再修改视觉层。不要因为参考程序有体力、货币、剧情列表，就给目标产品添加这些业务。
 
@@ -22,9 +23,16 @@ v3.0补充研究用户指定的 [BA-style-homepage](https://github.com/sf-yuzifu
 
 1. 阅读目标项目自己的开发约定，识别技术栈、主题入口及主要页面。将顶栏、导航、内容卡、表单、操作按钮和弹窗映射到现有组件；采用项目已有组件体系，不强制重写框架。
 2. 读取 [设计与组件](references/design-system.md)，先统一配色、字形、间距与层级，再加斜面和装饰。需要选择控件、设置外壳或底栏形式时读 [组件变体](references/variant-system.md)，按密度与语义选形，不把某一种外观当成唯一答案。需要对应原组件时查询 widgets.json（仅本地研究版），以 `file + path_id + path` 定位，不把某一个按钮的参数推广成全局规则。
-3. 网页可从 [assets/ba.css](assets/ba.css) 选取主题变量和组件规则；需要更多按钮/选择/设置/底栏形式时再载入 [assets/ba-variants.css](assets/ba-variants.css)，并默认接入 [assets/ba-effects-upstream.js](assets/ba-effects-upstream.js) 与配套vendor目录的**未修改ba-click-fx原版引擎**。ES模块通过HTTP(S)运行；GPU能力不足使用上游自身Canvas回退。旧 [assets/ba-effects.js](assets/ba-effects.js) 仅作历史对照，不自动替代v3.1默认实现，同页不重复启用两套。这些资源是响应式适配实现，尺寸和 CSS 动效近似值有明确注释。拷贝所用 CSS、JS、字体和图片并保持相对目录，或修改资源路径。纯原生前端同样适用设计规范；读取 [跨技术栈适配](references/integration.md)，用原框架的样式和绘制能力实现。CSS/JS不是通用原生组件库，不能为方便加载点击特效就强制改成WebView。
+3. 网页可从 [assets/ba.css](assets/ba.css) 选取主题变量和组件规则；需要更多按钮/选择/设置/底栏形式时再载入 [assets/ba-variants.css](assets/ba-variants.css)，需要 BlueArchive SVG 鼠标指针时载入 [assets/ba-cursors.css](assets/ba-cursors.css)（保留同级 `assets/cursors/`，局部禁用加 `data-ba-cursors="off"`），并默认接入 [assets/ba-effects-upstream.js](assets/ba-effects-upstream.js) 与配套vendor目录的**未修改ba-click-fx原版引擎**。ES模块通过HTTP(S)运行；GPU能力不足使用上游自身Canvas回退。旧 [assets/ba-effects.js](assets/ba-effects.js) 仅作历史对照，不自动替代v3.1默认实现，同页不重复启用两套。这些资源是响应式适配实现，尺寸和 CSS 动效近似值有明确注释。拷贝所用 CSS、JS、字体和图片并保持相对目录，或修改资源路径。纯原生前端同样适用设计规范；读取 [跨技术栈适配](references/integration.md)，用原框架的样式和绘制能力实现。CSS/JS不是通用原生组件库，不能为方便加载点击特效就强制改成WebView。
 4. 依次实现常态、悬停、按下、选中、禁用、焦点、错误和加载态。按钮与卡片的装饰放独立背景层，正文与图标保持正立；复杂表单和密集数据区保持稳定对齐。弹窗、菜单和portal也接入同一主题，按 [弹出窗口与控件](references/popups.md) 处理标题带、内容区、关闭按钮和滚动。
 5. 用真实内容检查短/长标题、空列表、错误、禁用和弹窗；按目标支持的窗口尺寸检查溢出与可读性。优先读取组件、布局和资源；动态效果必须检查先后顺序和随机分布，不能用“画布存在”代替视觉验收。用户观察与静态字段冲突时，复查祖先变换、粒子模块、贴图帧和运行时修改，不让某一个字段替代最终画面。不能运行的目标明确报告未验证项。
+
+### 原生点击动效
+
+沿用项目技术栈。网页继续使用原版 ba-click-fx 1.3.9。C++20 或支持 C ABI 的原生项目先读[原生接入指南](references/native-click.md)，每个表面只接入一套引擎。
+
+- 内置 [Portable 1.2.0](assets/BA-ClickFX-Portable/README.md) 默认保持 Web 效果，明确需要 Unity 风格时选择 `ba::Profile::Unity`。
+- 需要桌面模拟和线性浮点输出时，可选 [CialloKing/ba-click-fx-desktop](https://github.com/CialloKing/ba-click-fx-desktop) 的跨平台 `sdk/render`。按上游 GPL v2 说明单独接入，无需启动全局覆盖层。
 
 ## 最能决定观感的规则
 
@@ -43,7 +51,7 @@ v3.0补充研究用户指定的 [BA-style-homepage](https://github.com/sf-yuzifu
 - PNG 的 RGB 和 alpha 都可能承载视觉信息。只有确认是白色 alpha 图标时才用 CSS mask；彩色图标、灰阶阴影和按钮棱面保留原 RGBA。图集拉伸查看 sprite-index.json（仅本地研究版） 的边框。
 - 167ms 缩至 0.95 的按下反馈来自实际关键帧。复杂动画与跨平台迁移见 [动效](references/motion.md)。保留减少动态效果设置，点击音可选且需遵循目标程序的声音偏好。
 - 需要“启动/进入工作区”或“关卡扫荡”这类系统演出时，按需接入 [转场与扫荡](references/transitions.md) 的 canvas 动效包 `assets/ba-motion.js`（BA-Motion v0.8.0）：`BAMotion.play(ctx,'arona'|'plana')` 是碎片三角收拢 → 满屏徽记幕板 → 向中线压扁揭开业务区（1.83s，蓝/紫配色）；`BAMotion.play(ctx,'sweep')` 是平板入场、六边形载入 → 浅蓝 COMPLETE 光门与角色小动画（1.76s）。三角与外圈格子按参考片逐帧拟合；扫荡角色位可由宿主通过 `mascotImage` 提供，未提供时用套件手绘剪影。也可用无状态的 `BAMotion.draw(ctx,id,t)` 自驱。二者是可见画面重绘，不打包游戏原片、角色立绘或官方图形；减少动态效果时不绘制并立即完成。验收页见 [动效验收](examples/motion-lab.html)。
-- 完整BA换皮默认包含鼠标点击光效。**v3.1按用户要求原样采用[CialloKing/ba-click-fx](https://github.com/CialloKing/ba-click-fx)**：固定版本1.3.9、提交`da861a75bccaf0d8bc6de51596a3e180c0983c98`，源码、贴图、shader、曲线与视觉默认参数不修改。撤销此前500/1100ms、稍加白蓝色、随机3–7个、宽半径采样、双环配对和蓝盘渐变/淡入校准；不要自动恢复这些旧偏好。接入层只负责挂载、坐标/输入、模态层级、启停与清理，普通网页采用上游推荐的覆盖层合成。弹窗内可触发，图层不得拦截输入或移动焦点；减少动态效果时关闭。默认粒子批次4不代表固定四方位或每帧四枚可见。纯原生目标按同一上游算法和默认参数迁移到原框架，实际验证后才能声称已实现，不能称网页JS已直接支持所有原生平台。
+- 完整 BA 换皮默认包含鼠标点击光效。网页采用 [CialloKing/ba-click-fx](https://github.com/CialloKing/ba-click-fx) 原版 1.3.9，固定提交 `da861a75bccaf0d8bc6de51596a3e180c0983c98`，保留源码、贴图、shader、曲线与视觉默认参数。不要恢复历史校准。接入层负责挂载、坐标与输入、模态层级、启停与清理，普通网页采用上游推荐的覆盖层合成。弹窗内可触发，光效层不拦截输入或移动焦点，减少动态效果时关闭。默认粒子批次 4 不代表固定四方位或每帧四枚可见。纯原生目标按[接入指南](references/native-click.md)选择并实测渲染路径。
 
 不要把“仅两种蓝”“只能两种斜角”“不存在黑色/语义色”“全界面固定 2960×1440”等旧结论当作限制。原程序有黑色说明文字、不同场景根尺寸和多种装饰角；目标程序的错误提示、警告与可访问性必须继续有效。语义色只用于文字、图标与通知角标，不做按钮填充。
 

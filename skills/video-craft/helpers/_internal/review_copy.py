@@ -30,6 +30,12 @@ import sys
 import time
 from pathlib import Path
 
+_INTERNAL_DIR = str(Path(__file__).resolve().parent)
+if _INTERNAL_DIR not in sys.path:
+    sys.path.insert(0, _INTERNAL_DIR)
+
+import _media_engine  # noqa: E402
+
 DEFAULT_MAX_MB = 80.0
 DEFAULT_CRF = 29
 DEFAULT_AUDIO_KBPS = 128
@@ -49,25 +55,18 @@ AUDIO_ONLY_KBPS = 48
 # failed copy used to leave a truncated file that build_review then reused forever.
 PROXY_ATTEMPTS = 3
 PROXY_RETRY_DELAY_S = 1.5
-# One keyframe per second. This is not a quality knob: review_slices.py cuts each
-# step out with `-c copy`, which can only start at a keyframe. At x264's default
-# keyframe interval (~8s here) a 6-second step came out with a 7.9s lead in front of
-# it, so every "slice" was bigger than the step it served. One-second spacing bounds
-# the lead to 1s and keeps slices genuinely small.
+# One keyframe per second for fast, responsive timeline scrubbing in the review console.
 DEFAULT_GOP = 30
 
 
 def _probe_media(path: Path) -> tuple[float, int, int]:
     """(duration_s, width, height) of the first video stream."""
-    proc = subprocess.run(
-        ["ffprobe", "-v", "error", "-select_streams", "v:0",
-         "-show_entries", "stream=width,height",
-         "-show_entries", "format=duration",
-         "-of", "json", str(path)],
-        capture_output=True, text=True)
-    if proc.returncode != 0:
-        raise RuntimeError(f"ffprobe 读不出 {path.name}")
-    blob = json.loads(proc.stdout or "{}")
+    try:
+        blob = _media_engine.probe_json(
+            path, "stream=width,height:format=duration", stream="v:0",
+        )
+    except (subprocess.CalledProcessError, json.JSONDecodeError, OSError):
+        raise RuntimeError(f"ffprobe 读不出 {path.name}") from None
     stream = (blob.get("streams") or [{}])[0]
     duration = float((blob.get("format") or {}).get("duration") or 0.0)
     return duration, int(stream.get("width") or 0), int(stream.get("height") or 0)
@@ -142,14 +141,47 @@ def _encode(cmd: list[str], out: Path) -> None:
         time.sleep(delay)
 
 
+def _encode_video(src: Path, tmp: Path, *, crf: int, audio_kbps: int,
+                  gop: int | None, size: tuple[int, int] | None,
+                  keep_audio: bool) -> None:
+    scale = ["-vf", f"scale={size[0]}:{size[1]}"] if size else []
+    audio = (["-c:a", "aac", "-b:a", f"{audio_kbps}k"] if keep_audio else ["-an"])
+    q_v = max(35, min(75, int(round(100 - crf * 1.5))))
+    tail: list[str] = []
+    for attempt in range(1, PROXY_ATTEMPTS + 1):
+        try:
+            proc, _codec = _media_engine.run_ffmpeg_encode(
+                lambda enc_args: [
+                    "ffmpeg", "-v", "error", "-y", "-i", str(src),
+                    *enc_args, *scale, *audio, "-movflags", "+faststart", str(tmp),
+                ],
+                tmp,
+                mode="proxy",
+                q_v=q_v,
+                crf=crf,
+                preset="veryfast",
+                gop=gop or None,
+                pix_fmt="yuv420p",
+                check=False,
+            )
+        except OSError as exc:
+            proc = subprocess.CompletedProcess([], 1, stdout=b"", stderr=str(exc).encode())
+        if proc.returncode == 0 and tmp.is_file() and tmp.stat().st_size > 0:
+            return
+        tail = (proc.stderr or b"").decode("utf-8", "replace").strip().splitlines()[-3:]
+        tmp.unlink(missing_ok=True)
+        if attempt == PROXY_ATTEMPTS:
+            raise SystemExit("✗ 审阅副本编码失败（重试 %d 次）：" % PROXY_ATTEMPTS
+                             + " / ".join(tail))
+        delay = PROXY_RETRY_DELAY_S * attempt
+        print(f"  · 审阅副本编码失败（{tail[-1][:80] if tail else 'unknown'}），"
+              f"{delay:.1f}s 后重试（{attempt}/{PROXY_ATTEMPTS - 1}）")
+        time.sleep(delay)
+
+
 def _video_cmd(src: Path, tmp: Path, *, crf: int, audio_kbps: int,
                gop: int | None, size: tuple[int, int] | None,
                keep_audio: bool) -> list[str]:
-    # `gop` exists for copies that will be CUT with `-c copy`
-    # (review_slices.py needs a keyframe at each step boundary). It is not
-    # free: on the 1236x916 screen track, forcing one keyframe per second
-    # took the same CRF 29 encode from 2.6 MB to 10.0 MB. Pass gop=None
-    # when nothing slices the copy (the live stage's asset map does not).
     keyframes = (["-g", str(gop), "-keyint_min", str(gop), "-sc_threshold", "0"]
                  if gop else [])
     scale = ["-vf", f"scale={size[0]}:{size[1]}"] if size else []
@@ -247,11 +279,12 @@ def make(src: Path, out: Path | None = None, *, crf: int = DEFAULT_CRF,
     for scale in steps:
         tmp = out.with_name(out.stem + (f".s{scale}" if scale else "") + ".part" + out.suffix)
         expect_size = scaled_size(width, height, scale) if scale else source_size
-        cmd = (_video_cmd(src, tmp, crf=crf, audio_kbps=audio_kbps, gop=gop,
+        if has_video:
+            _encode_video(src, tmp, crf=crf, audio_kbps=audio_kbps, gop=gop,
                           size=expect_size if scale else None,
                           keep_audio=keep_audio)
-               if has_video else _audio_cmd(src, tmp))
-        _encode(cmd, tmp)
+        else:
+            _encode(_audio_cmd(src, tmp), tmp)
         try:
             real_w, real_h = _validate(tmp, duration=duration, expect_size=expect_size,
                                        source_size=source_size)
@@ -287,7 +320,7 @@ def make(src: Path, out: Path | None = None, *, crf: int = DEFAULT_CRF,
         raise SystemExit(
             f"✗ 审阅副本没有变小：{size_mb:.1f}MB → {out_bytes / 1e6:.1f}MB"
             f"（上限 {max_mb:.0f}MB）。这份副本解决不了问题："
-            f"提高 --crf、下调 --audio-kbps，或改用 --slices 只交付当前窗口。")
+            f"提高 --crf、下调 --audio-kbps，或允许降分辨率。")
 
     os.replace(best["tmp"], out)   # atomic: the final path never holds a partial file
     record = {"ok": True, "action": "made", "path": str(out),
@@ -323,8 +356,8 @@ def main() -> int:
     ap.add_argument("--crf", type=int, default=DEFAULT_CRF)
     ap.add_argument("--audio-kbps", type=int, default=DEFAULT_AUDIO_KBPS)
     ap.add_argument("--gop", type=int, default=DEFAULT_GOP,
-                    help="关键帧间隔（帧），供 --slices 用 `-c copy` 切片时对准切点；"
-                         "传 0 表示不限制（给不会被切片的副本用，体积小得多）")
+                    help="关键帧间隔（帧），用于审阅页面快速拖动定位；"
+                         "传 0 表示不限制（体积更小）")
     ap.add_argument("--force", action="store_true", help="源片已经够小也照样生成")
     ap.add_argument("--no-downscale", action="store_true",
                     help="不允许降分辨率：原生像素压不进预算就返回失败，而不是降低画面")

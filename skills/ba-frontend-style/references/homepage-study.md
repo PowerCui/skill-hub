@@ -2,7 +2,7 @@
 
 ## 当前默认：未修改的上游原版
 
-按用户v3.1要求，点击特效直接采用[CialloKing/ba-click-fx](https://github.com/CialloKing/ba-click-fx)原版。固定版本**1.3.9**、提交`da861a75bccaf0d8bc6de51596a3e180c0983c98`；2026-10-11核对远端HEAD仍为该提交。配套vendor的33个源码/许可文件逐文件从该提交的Git对象读取，保留原字节；来源清单（仅本地研究版）同时记录SHA-256和原Git blob编号。执行`python scripts/verify_vendor.py`校验哈希、原Git内容、完整文件集合和本地模块依赖。
+网页点击特效采用 [CialloKing/ba-click-fx](https://github.com/CialloKing/ba-click-fx) 原版 **1.3.9**。[固定提交](https://github.com/CialloKing/ba-click-fx/tree/da861a75bccaf0d8bc6de51596a3e180c0983c98) 的 33 个源码和许可文件保存在 [vendor](../assets/vendor/ba-click-fx/) 中。原生库的[资源生成器](../assets/BA-ClickFX-Portable/tools/generate.mjs)可从该目录重建曲线、网格、纹理和着色器。
 
 **源码、Circle/Ring/Triangle贴图、shader、曲线和视觉默认参数都不修改。** 接入脚本不调用`setFxParam(s)`、`setThemeColor()`，不改变时间倍率，不重抽粒子批次数量。原参数是：
 
@@ -40,7 +40,7 @@
 
 BA配色、字体、分层、斜面、内容行、弹窗、滑条、选择框、原创图标和唯一主标题标志都适用于纯原生界面；在目标框架的现有样式/绘制体系实现。CSS/JS是网页实现样例，**不是Qt/WPF/Unity等框架可直接加载的通用组件库**。技术栈映射、输入/DPI、纹理和动态验证见[跨技术栈适配](integration.md)。纯原生移植也以原版算法/默认曲线为基准；未经目标平台运行验证不能声称动效已原样实现。
 
-上游另有[ba-click-fx-desktop](https://github.com/CialloKing/ba-click-fx-desktop)，README说明这是独立的Windows原生桌面实现，并不复用网页JavaScript/WebGL/WebGPU运行时。它是独立覆盖层应用，不能把启动该程序当作给目标应用设计好了前端；本技能不自动安装或启动它。网页库保留MIT与第三方声明；该桌面仓库另标GPL-2.0，不能把网页MIT直接推广到其代码。此处只记录可查阅来源，未打包或验证桌面代码。
+原生宿主可使用内置 [Portable 1.2.0](../assets/BA-ClickFX-Portable/README.md)，默认使用 Web 效果，按需选择 Unity 模式。也可单独安装 [CialloKing/ba-click-fx-desktop](https://github.com/CialloKing/ba-click-fx-desktop) 的 [跨平台渲染 SDK](https://github.com/CialloKing/ba-click-fx-desktop/tree/main/sdk/render)，复用桌面版模拟和线性特效层。SDK 采用 GPL v2，支持 CPU、OpenGL 和 GLES。上游覆盖层应用面向 Windows。选择方法和可运行示例见[原生点击动效](native-click.md)。
 
 ## 历史与其他主题证据
 

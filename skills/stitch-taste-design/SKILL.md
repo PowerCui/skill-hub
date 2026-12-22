@@ -1,6 +1,10 @@
 ---
 name: stitch-taste-design
-description: 生成带设计品味约束的 DESIGN.md，把审美偏好写成可复用的设计规则。
+description: Semantic Design System Skill for Google Stitch. Generates agent-friendly DESIGN.md files that enforce premium, anti-generic UI standards — strict typography, calibrated color, asymmetric layouts, perpetual micro-motion, and hardware-accelerated performance.
+allowed-tools:
+  - "StitchMCP"
+  - "Read"
+  - "Write"
 category: content
 tags: [stitch, aesthetics, DESIGN.md, taste]
 version: 1.0.0
@@ -9,7 +13,6 @@ license: Apache-2.0
 source_url: "https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-utilities/skills/taste-design"
 allowed_tools: [StitchMCP, Read, Write]
 ---
-
 # Stitch Design Taste — Semantic Design System Skill
 
 ## Overview
@@ -192,9 +195,3 @@ no generic placeholder names, no broken image links.)
 - Being too vague in atmosphere descriptions
 - Ignoring the anti-pattern list — these are what make the output premium
 - Defaulting to generic "safe" designs instead of enforcing the curated aesthetic
-
-
----
-
-> 来源：https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-utilities/skills/taste-design（原始路径：stitch-skills/plugins/stitch-utilities/skills/taste-design）
-> 作者：google-labs-code · 许可：Apache-2.0 · 配套文件已完整搬运至本目录。

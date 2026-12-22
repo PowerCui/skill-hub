@@ -1,6 +1,13 @@
 ---
 name: stitch-extract-static-html
-description: 抽取静态 HTML 的结构与样式快照，用于设计还原与改动前后比对。
+description: >-
+  Extract self-contained static HTML from a built web application or React components by inlining CSS and images. Use this skill whenever you need to capture a specific UI state, share a static version of a page, or prepare assets for Stitch upload, even if the user just asks to 'save the HTML' or 'mock the view'.
+allowed-tools:
+  - "stitch*:*"
+  - "Bash"
+  - "Read"
+  - "Write"
+  - "web_fetch"
 category: dev
 tags: [stitch, html, snapshot, css]
 version: 1.0.0
@@ -9,7 +16,6 @@ license: Apache-2.0
 source_url: "https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-design/skills/extract-static-html"
 allowed_tools: [stitch*:*, Bash, Read, Write, web_fetch]
 ---
-
 # Extract Static HTML
 
 Extract a self-contained static HTML file from any web application.
@@ -92,6 +98,7 @@ Launches headless Chrome, captures the fully rendered DOM, and produces a self-c
 | `--title` | — | Override page title (set to the route path, e.g. `/dashboard` or `/settings/profile`) |
 | `--auth-script` | — | Path to a JS/TS module that exports a default `async (page) => void` function for authentication |
 | `--inline-canvas` | `false` | Convert `<canvas>` elements (ECharts, Chart.js, D3) to base64 `<img>` tags |
+| `--allow-cross-origin-frames` | `false` | Also merge cross-origin `<iframe>` content into the snapshot. Off by default because the parent page's scripts can read merged content; only enable for trusted pages. |
 
 ### What It Does Automatically
 
@@ -242,9 +249,3 @@ Inline local images:
 npx tsx <SKILL_DIR>/scripts/post_process.ts \
   .stitch/Page.html --base-dir <app-directory>
 ```
-
-
----
-
-> 来源：https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-design/skills/extract-static-html（原始路径：stitch-skills/plugins/stitch-design/skills/extract-static-html）
-> 作者：google-labs-code · 许可：Apache-2.0 · 配套文件已完整搬运至本目录。

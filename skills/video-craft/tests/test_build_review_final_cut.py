@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-"""成片态审阅（final-cut）的合法入口。
+"""成片态审阅（final-cut）与工程态审阅（storyboard / Remotion）的合法入口。
 
-蒙太奇片做完只有 `edit/edl.json` + `edit/montage-plan.json` + 一份渲好的成片，
-没有 composition。旧行为把它判成 `page`（已退休的旧十步页），只能加 `--allow-page`
-硬开——文档说 page 退休了，但 montage 项目没有替代入口。这里钉住四条：
-
-1. 有 `montage-plan.json` → 不带 `--allow-page` 也退 0，`buildMode == "final-cut"`；
-2. 没有 `montage-plan.json`、也不给 `--final-cut` → 仍退 2（page 拒绝不变）；
-3. 没有 `montage-plan.json` 但显式 `--final-cut` → 退 0，`buildMode == "final-cut"`；
-4. `--allow-page` 对旧 page 项目仍能构建（回归）。
+仅含成片、没有 Remotion / storyboard.json 的项目：
+1. 没有 `storyboard.json` / `remotion/src/Root.tsx`、也不给 `--final-cut` → 退 2（page 拒绝）；
+2. 仅有已退役的 `recompose.json`、没有 `storyboard.json` / Remotion → 仍退 2；
+3. 显式 `--final-cut` → 退 0，`buildMode == "final-cut"`；
+4. 含 `storyboard.json`（纯实拍或含 Remotion）→ 默认进入工程态预览（`buildMode == "recompose"`）。
 
 成片用 ffmpeg 生成 2 秒小视频，不连网、不跑渲染与浏览器。
 """
@@ -73,13 +70,6 @@ class FinalCutBuildModeTests(unittest.TestCase):
     def tearDown(self) -> None:
         self._case.cleanup()
 
-    # ── 夹具 ────────────────────────────────────────────────────────────
-    def add_montage_plan(self) -> None:
-        (self.project / "edit" / "montage-plan.json").write_text(
-            json.dumps({"version": "montage-plan/1", "shots": [
-                {"seq": 1, "cutStart": 0.0, "dur": 2.0},
-            ]}, ensure_ascii=False), encoding="utf-8")
-
     def build(self, *args: str) -> subprocess.CompletedProcess:
         return subprocess.run(
             [sys.executable, str(BUILD_REVIEW), str(self.project), *args],
@@ -90,19 +80,6 @@ class FinalCutBuildModeTests(unittest.TestCase):
         return json.loads(path.read_text(encoding="utf-8"))
 
     # ── 用例 ────────────────────────────────────────────────────────────
-    def test_montage_plan_gets_final_cut_without_allow_page(self) -> None:
-        """蒙太奇项目：成片态是合法审阅形态，不该再要 --allow-page。"""
-        self.add_montage_plan()
-        proc = self.build()
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        data = self.review_data()
-        self.assertEqual(data["buildMode"], "final-cut")
-        self.assertIs(data["media"]["layersBaked"], True)
-        self.assertIn(data["mode"], {"composite", "speaker_only"})
-        # 页面顶部要能看出这是成片态、没有工程态，别让作者当成工程快照。
-        html = (self.project / "review" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("成片态·无工程态", html)
-
     def test_no_montage_plan_still_rejected_as_page(self) -> None:
         """没有 montage 计划、也没声明 --final-cut：page 拒绝逻辑保持原样。"""
         proc = self.build()
@@ -117,23 +94,112 @@ class FinalCutBuildModeTests(unittest.TestCase):
         data = self.review_data()
         self.assertEqual(data["buildMode"], "final-cut")
         self.assertIs(data["media"]["layersBaked"], True)
+        self.assertTrue(data.get("liveSourceHash"))
+        self.assertIn("cutWorkbenchRel", data["media"])
+        index_html = (self.project / "review" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("WORKBENCH_TOKENS_BEGIN", index_html)
+        self.assertNotIn("final-cut-badge", index_html)
+        self.assertNotIn("成片态·无工程态", index_html)
 
-    def test_allow_page_keeps_old_projects_working(self) -> None:
-        """--allow-page 仍能构建旧 page 十步页（回归不能破）。"""
+    def test_allow_page_flag_is_retired(self) -> None:
+        """--allow-page 旧十步页开关已随 v3.2 退役。"""
         proc = self.build("--allow-page")
+        self.assertNotEqual(proc.returncode, 0)
+
+    def test_pure_live_action_storyboard_builds_engineering_recompose_mode_without_final_cut(self) -> None:
+        """无 remotion/ 的纯实拍/录屏 storyboard.json 走工程预览（recompose），不强退到依赖成品的 final-cut。"""
+        (self.project / "edit" / "final.mp4").unlink()
+        (self.project / "review" / "media.json").unlink()
+        (self.project / "edit" / "_engineering").mkdir(parents=True, exist_ok=True)
+        shutil.copy(self._template, self.project / "edit" / "_engineering" / "cut.mp4")
+        (self.project / "storyboard.json").write_text(
+            json.dumps(
+                {
+                    "version": "storyboard/3",
+                    "canvas": {"width": 1080, "height": 1920, "fps": 30},
+                    "shots": [
+                        {"id": "S01", "kind": "talk-only", "engine": "ffmpeg-cut", "startSec": 0.0, "endSec": 1.0},
+                        {"id": "S02", "kind": "footage", "engine": "ffmpeg-cut", "startSec": 1.0, "endSec": 2.0},
+                    ],
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        proc = self.build()
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertEqual(self.review_data()["buildMode"], "page")
+        data = self.review_data()
+        self.assertEqual(data["buildMode"], "recompose")
+        self.assertEqual(data["media"]["speakerVideo"], "edit/_engineering/cut.mp4")
+        self.assertNotIn("density", data)
+
+    def test_legacy_recompose_json_alone_does_not_activate_engineering_mode(self) -> None:
+        """已退役的 recompose.json 单独存在时，不再激活工程态预览（须有 storyboard.json 或 Remotion）。"""
+        (self.project / "recompose.json").write_text(
+            json.dumps({"mode": "recompose", "version": 1}), encoding="utf-8"
+        )
+        proc = self.build()
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        self.assertIn("已退休", proc.stderr)
+
+    def test_remotion_and_storyboard_builds_engineering_review_without_recompose_modules(self) -> None:
+        """含 storyboard.json + remotion/src/Root.tsx 的项目在无 recompose_plan/review_slices 时正常构建工程态审阅。"""
+        self.assertFalse((HELPERS / "_internal" / "recompose_plan.py").exists())
+        self.assertFalse((HELPERS / "_internal" / "review_slices.py").exists())
+        (self.project / "remotion" / "src").mkdir(parents=True, exist_ok=True)
+        (self.project / "remotion" / "src" / "Root.tsx").write_text(
+            "export const RemotionRoot = () => null;\n", encoding="utf-8"
+        )
+        (self.project / "storyboard.json").write_text(
+            json.dumps(
+                {
+                    "version": "storyboard/3",
+                    "canvas": {"width": 1080, "height": 1920, "fps": 30},
+                    "shots": [
+                        {"id": "S01", "kind": "motion", "engine": "remotion", "startSec": 0.0, "endSec": 2.0},
+                    ],
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        proc = self.build("--allow-static")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        data = self.review_data()
+        self.assertEqual(data["buildMode"], "recompose")
+        self.assertNotIn("density", data)
+
+        # review_inbox CLI works cleanly without recompose_plan and rejects retired density records
+        (self.project / "review" / "review-submissions.json").write_text(
+            json.dumps(
+                {
+                    "contract_version": "video-craft-review-submissions/1.0.0",
+                    "records": [
+                        {"phase": "overall", "text": "整体节奏很好", "createdAt": "2026-12-14T00:00:00Z"},
+                        {"phase": "density", "lines": [{"id": "l001", "state": "off"}], "createdAt": "2026-12-14T00:00:01Z"},
+                    ],
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        inbox_proc = subprocess.run(
+            [sys.executable, str(HELPERS / "review_inbox.py"), str(self.project)],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        self.assertEqual(inbox_proc.returncode, 1, inbox_proc.stdout + inbox_proc.stderr)
+        receipt = json.loads(inbox_proc.stdout)
+        self.assertEqual(len(receipt["imported"]), 1)
+        self.assertEqual(len(receipt["rejected"]), 1)
 
 
 if __name__ == "__main__":
     unittest.main()
 
 class ReviewEntryModeTests(unittest.TestCase):
-    """`review.py` 是给人用的唯一入口：成片态项目不能卡在入口闸门上。
-
-    batch 4 先只改了 build_review.py，入口仍会因为没有 recompose.json 退 2 ——
-    文档说「跑 review.py」，实际跑不通，等于把临时开法（--allow-page）留在了流程里。
-    """
+    """`review.py` 是给人用的唯一入口：工程态（storyboard/Remotion）与成片态路由必须准确。"""
 
     def setUp(self) -> None:
         import importlib.util
@@ -149,18 +215,48 @@ class ReviewEntryModeTests(unittest.TestCase):
     def tearDown(self) -> None:
         self._tmp.cleanup()
 
-    def test_montage_project_resolves_to_final_cut(self) -> None:
-        (self.root / "edit" / "montage-plan.json").write_text("{}", encoding="utf-8")
-        self.assertEqual(self.review.resolve_review_mode(self.root), "final-cut")
+    def test_remotion_project_resolves_to_engineering_mode_and_legacy_recompose_json_is_rejected(self) -> None:
+        (self.root / "recompose.json").write_text('{"mode":"recompose"}', encoding="utf-8")
+        with self.assertRaises(SystemExit) as ctx:
+            self.review.resolve_review_mode(self.root)
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertFalse(self.review._requires_live_stage(self.root))
 
-    def test_recompose_project_still_wins(self) -> None:
-        (self.root / "edit" / "montage-plan.json").write_text("{}", encoding="utf-8")
-        (self.root / "recompose.json").write_text("{}", encoding="utf-8")
+        (self.root / "remotion" / "src").mkdir(parents=True)
+        (self.root / "remotion" / "src" / "Root.tsx").write_text("export const RemotionRoot = () => null;", encoding="utf-8")
         self.assertEqual(self.review.resolve_review_mode(self.root), "recompose")
+        self.assertTrue(self.review._requires_live_stage(self.root))
 
     def test_explicit_flag_for_final_cut_only_project(self) -> None:
         self.assertEqual(self.review.resolve_review_mode(self.root, final_cut=True), "final-cut")
         with self.assertRaises(SystemExit) as ctx:
             self.review.resolve_review_mode(self.root)
         self.assertEqual(ctx.exception.code, 2)
+
+    def test_storyboard_without_remotion_resolves_to_recompose_and_cli_accepts_open_flag(self) -> None:
+        (self.root / "storyboard.json").write_text(
+            json.dumps(
+                {
+                    "version": "storyboard/3",
+                    "shots": [
+                        {"id": "S01", "kind": "talk-only", "engine": "ffmpeg-cut", "startSec": 0.0, "endSec": 2.0},
+                        {"id": "D01", "kind": "screen-demo", "engine": "ffmpeg-cut", "startSec": 2.0, "endSec": 5.0},
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        self.assertEqual(self.review.resolve_review_mode(self.root), "recompose")
+        self.assertEqual(self.review.resolve_review_mode(self.root, final_cut=True), "final-cut")
+        self.assertFalse(self.review._requires_live_stage(self.root))
+
+        help_proc = subprocess.run(
+            [sys.executable, str(HELPERS / "review.py"), "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(help_proc.returncode, 0, help_proc.stderr)
+        self.assertIn("--open", help_proc.stdout)
+        self.assertIn("--no-open", help_proc.stdout)
 

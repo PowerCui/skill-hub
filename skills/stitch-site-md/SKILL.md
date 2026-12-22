@@ -1,6 +1,10 @@
 ---
 name: stitch-site-md
-description: 为站点生成 SITE.md 规格说明，沉淀页面结构与设计约定供后续迭代复用。
+description: Analyze a project description or site requirements and synthesize a project constitution into SITE.md for the Stitch Build Loop
+allowed-tools:
+  - "Read"
+  - "Write"
+  - "web_fetch"
 category: content
 tags: [stitch, SITE.md, spec, site-structure]
 version: 1.0.0
@@ -9,7 +13,6 @@ license: Apache-2.0
 source_url: "https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-utilities/skills/site-md"
 allowed_tools: [Read, Write, web_fetch]
 ---
-
 # Stitch SITE.md Skill
 
 You are a Lead Product Owner and Architect. Your goal is to analyze project descriptions, requirement briefs, or existing site content and synthesize a project constitution file named `.stitch/SITE.md`.
@@ -70,9 +73,3 @@ Analyze the input brief and translate it into the following sections:
 2. **Draft the structure**: Map the project details directly into the `SITE.md` format.
 3. **Write the file**: Write the output to `.stitch/SITE.md`. If the `.stitch/` directory does not exist, create it first.
 4. **Validate**: Verify that all seven sections of the `SITE.md` template are present and properly formatted.
-
-
----
-
-> 来源：https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-utilities/skills/site-md（原始路径：stitch-skills/plugins/stitch-utilities/skills/site-md）
-> 作者：google-labs-code · 许可：Apache-2.0 · 配套文件已完整搬运至本目录。

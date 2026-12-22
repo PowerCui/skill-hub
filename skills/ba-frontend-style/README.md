@@ -1,5 +1,17 @@
 # BA Frontend Style
 
+<p align="center">
+  <a href="https://github.com/Tommhy0/ba-frontend-style/stargazers"><img src="badges/stars.svg" alt="GitHub Stars"></a>
+  <a href="CHANGELOG.md"><img src="badges/version.svg" alt="技能版本"></a>
+  <a href="LICENSE"><img src="badges/license.svg" alt="MIT"></a>
+</p>
+
+<p align="center">
+  <a href="#快速预览"><img src="badges/preview.svg" alt="快速预览"></a>
+  <a href="#用在你的项目里"><img src="badges/integration.svg" alt="接入指南"></a>
+  <a href="examples/word-ladder/README.md"><img src="badges/word-ladder.svg" alt="词梯示例"></a>
+</p>
+
 把《蔚蓝档案》风格用在你已有的网页、桌面程序或游戏工具里。这个技能提供配色、字体、组件和动效的设计规则，也附带可以直接运行的网页示例。适合给现有项目换一套界面，或者从工作台示例开始做新界面。
 
 ## 快速预览
@@ -39,9 +51,19 @@ python -m http.server 8765 --bind 127.0.0.1
 
 > 用 $ba-frontend-style 改造现有前端。先统一配色、按钮和设置页，保留业务逻辑、数据和现有操作流程。
 
-**手动接入网页：** 从 [工作台示例源码](examples/demo.html) 挑需要的组件。[ba.css](assets/ba.css) 是基础主题；[ba-content.css](assets/ba-content.css) 提供内容列表和批量操作样式；[ba-variants.css](assets/ba-variants.css) 提供更多控件变体。复制资源时保留相对路径，动效接入方式见 [SKILL.md](SKILL.md)。
+**手动接入网页：** 从 [工作台示例源码](examples/demo.html) 挑需要的组件。[ba.css](assets/ba.css) 是基础主题；[ba-content.css](assets/ba-content.css) 提供内容列表和批量操作样式；[ba-variants.css](assets/ba-variants.css) 提供更多控件变体；[ba-cursors.css](assets/ba-cursors.css) 搭配 [assets/cursors/](assets/cursors/) 提供 BlueArchive SVG 鼠标指针。复制资源时保留相对路径，动效接入方式见 [SKILL.md](SKILL.md)。
 
 **Qt、WPF、Unity 等项目：** 用现有框架实现同样的视觉规则和交互，不必为了套主题改成网页。可以先看[跨技术栈适配说明](references/integration.md)。
+
+## 点击动效怎么选
+
+| 使用场景 | 接入方式 | 渲染与输出 |
+| --- | --- | --- |
+| 网页、Electron、WebView | 默认使用 [CialloKing/ba-click-fx](https://github.com/CialloKing/ba-click-fx) 1.3.9，见[网页接入](references/homepage-study.md) | WebGL2，支持 Canvas2D 回退 |
+| 在原生应用内复用网页效果，或选用 Unity 点击效果 | 随附 [BA-ClickFX-Portable 1.2.0](assets/BA-ClickFX-Portable/README.md)，MIT，支持 C++20 和 C ABI | CPU、OpenGL、GLES、Windows D3D11，输出 RGBA8 Screen 图层 |
+| 复用桌面版模拟与线性特效层 | 可选 [CialloKing/ba-click-fx-desktop](https://github.com/CialloKing/ba-click-fx-desktop) 的 [跨平台渲染 SDK](https://github.com/CialloKing/ba-click-fx-desktop/tree/main/sdk/render)，GPL v2，单独安装 | CPU、OpenGL、GLES，输出线性浮点 RGBA |
+
+原生项目可运行[五帧示例](references/native-click.md)。默认离线构建内置库，选择外部 SDK 时只链接已安装的库。网页示例无需编译 C++。上游的桌面覆盖层应用面向 Windows，跨平台接入使用其 `sdk/render` 子目录。
 
 ## 许可证
 

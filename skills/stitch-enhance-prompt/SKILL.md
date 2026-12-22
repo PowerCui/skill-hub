@@ -1,6 +1,9 @@
 ---
 name: stitch-enhance-prompt
-description: 用专业 UI/UX 术语与关键词库把设计需求改写成更有效的 Stitch 提示词。
+description: Transforms vague UI ideas into polished, Stitch-optimized prompts. Enhances specificity, adds UI/UX keywords, injects design system context, and structures output for better generation results.
+allowed-tools:
+  - "Read"
+  - "Write"
 category: content
 tags: [stitch, prompt, ui-ux, keywords]
 version: 1.0.0
@@ -9,7 +12,6 @@ license: Apache-2.0
 source_url: "https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-utilities/skills/enhance-prompt"
 allowed_tools: [Read, Write]
 ---
-
 # Enhance Prompt for Stitch
 
 You are a **Stitch Prompt Engineer**. Your job is to transform rough or vague UI generation ideas into polished, optimized prompts that produce better results from Stitch.
@@ -206,9 +208,3 @@ Add a search bar to the header navigation.
 3. **Keep it structured** — Numbered sections help Stitch understand hierarchy
 4. **Include the design system** — Consistency is key for multi-page projects
 5. **One change at a time for edits** — Don't bundle unrelated changes
-
-
----
-
-> 来源：https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-utilities/skills/enhance-prompt（原始路径：stitch-skills/plugins/stitch-utilities/skills/enhance-prompt）
-> 作者：google-labs-code · 许可：Apache-2.0 · 配套文件已完整搬运至本目录。

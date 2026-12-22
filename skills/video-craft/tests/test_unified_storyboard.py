@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Black-box CLI tests for unified `storyboard.json`, summary derivation, and Look-Dev gate."""
+"""Black-box CLI tests for unified `storyboard.json`, summary derivation, and retired subcommands."""
 from __future__ import annotations
 
 import json
@@ -73,7 +73,7 @@ def _mixed_storyboard(project: Path) -> dict:
             {
                 "id": "X01",
                 "kind": "card-deck",
-                "engine": "hyperframes",
+                "engine": "remotion",
                 "style": "fan",
                 "chapter": "02 · 矩阵",
                 "title": "封面展卷",
@@ -89,7 +89,7 @@ def _mixed_storyboard(project: Path) -> dict:
             {
                 "id": "M01",
                 "kind": "model",
-                "engine": "hyperframes",
+                "engine": "remotion",
                 "modelId": "M01",
                 "chapter": "02 · 矩阵",
                 "title": "因果收束模型",
@@ -153,7 +153,7 @@ class UnifiedStoryboardVerifyTests(unittest.TestCase):
                     {
                         "id": "X1",
                         "kind": "xhs",
-                        "engine": "hyperframes",
+                        "engine": "remotion",
                         "startSec": 6.0,
                         "endSec": 10.0,
                         "items": [{"file": "material/c1.jpg", "aspect": "3x4"}],
@@ -161,7 +161,7 @@ class UnifiedStoryboardVerifyTests(unittest.TestCase):
                     {
                         "id": "MO1",
                         "kind": "motion",
-                        "engine": "hyperframes",
+                        "engine": "remotion",
                         "startSec": 10.0,
                         "endSec": 18.0,
                         "soundCues": ["swell", "sub-drop"],
@@ -274,7 +274,7 @@ class UnifiedStoryboardVerifyTests(unittest.TestCase):
                     {
                         "id": "X01",
                         "kind": "card-deck",
-                        "engine": "hyperframes",
+                        "engine": "remotion",
                         "startSec": 0.0,
                         "endSec": 4.0,
                         "covers": ["material/shared.jpg"],
@@ -283,7 +283,7 @@ class UnifiedStoryboardVerifyTests(unittest.TestCase):
                     {
                         "id": "X02",
                         "kind": "xhs",
-                        "engine": "hyperframes",
+                        "engine": "remotion",
                         "startSec": 4.0,
                         "endSec": 8.0,
                         "items": [
@@ -370,25 +370,6 @@ class UnifiedStoryboardVerifyTests(unittest.TestCase):
             good = _run_film("verify", str(proj), "--json")
             self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
 
-    def test_verify_preserves_legacy_visual_plan_compatibility(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            proj = Path(td)
-            (proj / "visual-plan.json").write_text(
-                json.dumps(
-                    {
-                        "version": 2,
-                        "segments": [
-                            {"id": "seg-01", "beatId": "b1", "tier": "talk-only", "startMs": 0, "endMs": 2000}
-                        ],
-                    }
-                ),
-                encoding="utf-8",
-            )
-            res = _run_film("verify", str(proj), "--json")
-            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
-            self.assertEqual(json.loads(res.stdout)["mode"], "v2-visual-plan")
-
-
 class StoryboardSummaryTests(unittest.TestCase):
     def test_summary_derives_deterministic_markdown_with_ids_spans_engines_and_mix(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -412,106 +393,28 @@ class StoryboardSummaryTests(unittest.TestCase):
 
             # Verify shot IDs, time spans, engines, and capability mix ratios
             # Total = 50.0s: talk-only 5s (10.0%), footage 10s (20.0%), motion+card-deck 25s (50.0%), screen-demo 10s (20.0%)
-            for token in ("T01", "V01", "X01", "M01", "D01", "ffmpeg-cut", "hyperframes", "0.00–5.00s", "25.00–40.00s", "50.0%", "20.0%", "10.0%"):
+            for token in ("T01", "V01", "X01", "M01", "D01", "ffmpeg-cut", "remotion", "0.00–5.00s", "25.00–40.00s", "50.0%", "20.0%", "10.0%"):
                 self.assertIn(token, txt1)
 
 
-class LookDevGateTests(unittest.TestCase):
-    def test_lookdev_required_for_motion_without_static_pages_until_approved(self) -> None:
+class RetiredSubcommandsTests(unittest.TestCase):
+    def test_lookdev_and_import_svg_subcommands_are_retired(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             proj = Path(td)
             doc = _mixed_storyboard(proj)
-            # Empty pages/ directory should NOT grant static-reference exemption
-            (proj / "pages").mkdir()
             (proj / "storyboard.json").write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
-
-            # 1) --verify before generating packet fails
-            pre = _run_film("lookdev", str(proj), "--verify", "--json")
-            self.assertEqual(pre.returncode, 1, pre.stdout + pre.stderr)
-            self.assertFalse(json.loads(pre.stdout)["ok"])
-
-            # 2) Generate Look-Dev packet (ratio/intent manifest + 1 sample model contract)
-            gen = _run_film("lookdev", str(proj), "--json")
-            self.assertEqual(gen.returncode, 0, gen.stdout + gen.stderr)
-            manifest_path = proj / "lookdev" / "lookdev-manifest.json"
-            sample_path = proj / "lookdev" / "sample-model.json"
-            self.assertTrue(manifest_path.is_file())
-            self.assertTrue(sample_path.is_file())
-
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            sample = json.loads(sample_path.read_text(encoding="utf-8"))
-            self.assertFalse(manifest["approved"])
-            self.assertIn("capabilityMix", manifest)
-            self.assertIn("intent", manifest)
-            self.assertEqual(manifest["sampleModel"]["shotId"], "M01")
-            self.assertEqual(sample["shotId"], "M01")
-
-            # 3) --verify still fails while unapproved
-            unapproved = _run_film("lookdev", str(proj), "--verify", "--json")
-            self.assertEqual(unapproved.returncode, 1)
-            self.assertFalse(json.loads(unapproved.stdout)["ok"])
-
-            # 4) --approve marks approved, and subsequent --verify passes
-            app = _run_film("lookdev", str(proj), "--approve", "--json")
-            self.assertEqual(app.returncode, 0, app.stdout + app.stderr)
-            self.assertTrue(json.loads(app.stdout)["approved"])
-
-            verified = _run_film("lookdev", str(proj), "--verify", "--json")
-            self.assertEqual(verified.returncode, 0, verified.stdout + verified.stderr)
-            v_payload = json.loads(verified.stdout)
-            self.assertTrue(v_payload["ok"])
-            self.assertTrue(v_payload["required"])
-            self.assertTrue(v_payload["approved"])
-
-    def test_lookdev_exempts_footage_only_project(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            proj = Path(td)
-            _touch_media(proj / "material" / "a.mp4")
-            doc = {
-                "version": "storyboard/3",
-                "canvas": {"width": 1080, "height": 1920, "fps": 30},
-                "shots": [
-                    {
-                        "id": "T01",
-                        "kind": "talk-only",
-                        "engine": "ffmpeg-cut",
-                        "startSec": 0.0,
-                        "endSec": 3.0,
-                    },
-                    {
-                        "id": "V01",
-                        "kind": "footage",
-                        "engine": "ffmpeg-cut",
-                        "startSec": 3.0,
-                        "endSec": 10.0,
-                        "clip": "material/a.mp4",
-                        "clipIn": 0.0,
-                    },
-                ],
-            }
-            (proj / "storyboard.json").write_text(json.dumps(doc), encoding="utf-8")
-            res = _run_film("lookdev", str(proj), "--verify", "--json")
-            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
-            payload = json.loads(res.stdout)
-            self.assertTrue(payload["ok"])
-            self.assertFalse(payload["required"])
-            self.assertTrue(payload["exempt"])
-
-    def test_lookdev_exempts_project_with_static_pages_reference(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            proj = Path(td)
-            doc = _mixed_storyboard(proj)
-            (proj / "storyboard.json").write_text(json.dumps(doc), encoding="utf-8")
             pages = proj / "pages"
             pages.mkdir(parents=True)
-            (pages / "page_01.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
+            svg_file = pages / "page_01.svg"
+            svg_file.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
 
-            res = _run_film("lookdev", str(proj), "--verify", "--json")
-            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
-            payload = json.loads(res.stdout)
-            self.assertTrue(payload["ok"])
-            self.assertFalse(payload["required"])
-            self.assertTrue(payload["exempt"])
+            # 1) import-svg subcommand is retired and rejected by CLI
+            imp = _run_film("import-svg", str(proj), "--source", str(svg_file))
+            self.assertNotEqual(imp.returncode, 0)
+
+            # 2) lookdev subcommand is retired and rejected by CLI (replaced by Visual QA contact sheet)
+            ld = _run_film("lookdev", str(proj), "--verify", "--json")
+            self.assertNotEqual(ld.returncode, 0)
 
 
 class StoryboardInitAndProxyTests(unittest.TestCase):
@@ -563,21 +466,13 @@ class StoryboardInitAndProxyTests(unittest.TestCase):
             v_res = _run_film("verify", str(proj), "--json")
             self.assertEqual(v_res.returncode, 0, v_res.stdout + v_res.stderr)
 
-            # Legacy visual-plan mode via explicit flag
-            leg_proj = Path(td) / "legacy"
-            leg_proj.mkdir()
-            leg_res = _run_film("init", str(leg_proj), "--legacy-visual-plan", "--json")
-            self.assertEqual(leg_res.returncode, 0, leg_res.stdout + leg_res.stderr)
-            self.assertTrue((leg_proj / "visual-plan.json").is_file())
-            self.assertFalse((leg_proj / "storyboard.json").exists())
-
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "需要 ffmpeg/ffprobe")
     def test_proxy_generates_proxies_for_storyboard_screen_demo_and_demo_footage(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             proj = Path(td)
             (proj / "recordings").mkdir(parents=True)
-            comp_assets = proj / "composition" / "assets"
-            comp_assets.mkdir(parents=True)
+            rem_assets = proj / "remotion" / "public" / "assets"
+            rem_assets.mkdir(parents=True)
             hd_src = proj / "recordings" / "app.mp4"
             subprocess.run([
                 "ffmpeg", "-y", "-v", "error",
@@ -613,7 +508,7 @@ class StoryboardInitAndProxyTests(unittest.TestCase):
             self.assertEqual(sb["shots"][1]["demo"]["proxy"], "review/demo_proxies/D02.mp4")
             self.assertTrue((proj / "review/demo_proxies/D01.mp4").is_file())
             self.assertTrue((proj / "review/demo_proxies/D02.mp4").is_file())
-            self.assertEqual(list(comp_assets.iterdir()), [])
+            self.assertEqual(list(rem_assets.iterdir()), [])
 
 
 if __name__ == "__main__":

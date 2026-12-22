@@ -1,0 +1,171 @@
+@charset "UTF-8";
+/* Blue Archive SVG cursor support for .ba-theme.
+   Source: BlueArchive-Cursors (MIT License, Copyright (c) 2023 Maki)
+   via KDE SVG port (BlueArchive-SVG/cursors_scalable).
+   Keep this file beside cursors/. Opt out on any subtree with data-ba-cursors="off". */
+
+.ba-theme{
+  --ba-cursor-default:url("cursors/default.svg") 5 2,auto;
+  --ba-cursor-pointer:url("cursors/pointer.svg") 5 2,pointer;
+  --ba-cursor-text:url("cursors/text.svg") 16 16,text;
+  --ba-cursor-vertical-text:url("cursors/vertical-text.svg") 16 16,vertical-text;
+  --ba-cursor-wait:url("cursors/wait.svg") 16 16,wait;
+  --ba-cursor-progress:url("cursors/progress.svg") 5 2,progress;
+  --ba-cursor-help:url("cursors/help.svg") 5 2,help;
+  --ba-cursor-crosshair:url("cursors/crosshair.svg") 16 16,crosshair;
+  --ba-cursor-cell:url("cursors/cell.svg") 16 16,cell;
+  --ba-cursor-copy:url("cursors/copy.svg") 4 2,copy;
+  --ba-cursor-alias:url("cursors/alias.svg") 4 2,alias;
+  --ba-cursor-context-menu:url("cursors/context-menu.svg") 4 2,context-menu;
+  --ba-cursor-no-drop:url("cursors/no-drop.svg") 4 2,no-drop;
+  --ba-cursor-not-allowed:url("cursors/not-allowed.svg") 16 16,not-allowed;
+  --ba-cursor-grab:url("cursors/grab.svg") 16 16,grab;
+  --ba-cursor-grabbing:url("cursors/grabbing.svg") 16 16,grabbing;
+  --ba-cursor-all-scroll:url("cursors/all-scroll.svg") 16 16,all-scroll;
+  --ba-cursor-move:url("cursors/fleur.svg") 16 16,move;
+  --ba-cursor-col-resize:url("cursors/col-resize.svg") 16 16,col-resize;
+  --ba-cursor-row-resize:url("cursors/row-resize.svg") 16 16,row-resize;
+  --ba-cursor-ew-resize:url("cursors/size_hor.svg") 16 16,ew-resize;
+  --ba-cursor-ns-resize:url("cursors/size_ver.svg") 16 16,ns-resize;
+  --ba-cursor-nwse-resize:url("cursors/size_fdiag.svg") 16 16,nwse-resize;
+  --ba-cursor-nesw-resize:url("cursors/size_bdiag.svg") 16 16,nesw-resize;
+  --ba-cursor-zoom-in:url("cursors/zoom-in.svg") 13 13,zoom-in;
+  --ba-cursor-zoom-out:url("cursors/zoom-out.svg") 13 13,zoom-out;
+  --ba-cursor-pencil:url("cursors/pencil.svg") 7 26,crosshair;
+  --ba-cursor-color-picker:url("cursors/color-picker.svg") 6 26,crosshair;
+  --ba-cursor-dnd-ask:url("cursors/dnd-ask.svg") 4 2,help;
+  --ba-cursor-center-ptr:url("cursors/center_ptr.svg") 16 2,default;
+  --ba-cursor-down-arrow:url("cursors/down-arrow.svg") 16 30,default;
+  --ba-cursor-left-arrow:url("cursors/left-arrow.svg") 2 16,default;
+  --ba-cursor-right-arrow:url("cursors/right-arrow.svg") 30 16,default;
+  --ba-cursor-right-ptr:url("cursors/right_ptr.svg") 27 2,default;
+  --ba-cursor-pirate:url("cursors/pirate.svg") 16 16,default;
+  cursor:var(--ba-cursor-default);
+}
+
+.ba-theme a[href],
+.ba-theme button,
+.ba-theme summary,
+.ba-theme select,
+.ba-theme [role="button"],
+.ba-theme [role="link"],
+.ba-theme [role="tab"],
+.ba-theme [role="menuitem"],
+.ba-theme [role="switch"],
+.ba-theme input[type="button"],
+.ba-theme input[type="submit"],
+.ba-theme input[type="reset"],
+.ba-theme input[type="checkbox"],
+.ba-theme input[type="radio"],
+.ba-theme input[type="range"],
+.ba-theme .ba-button,
+.ba-theme .ba-dialog__close,
+.ba-theme .ba-icon-button,
+.ba-theme .ba-range,
+.ba-theme .ba-menu__item,
+.ba-theme .ba-options-tab,
+.ba-theme .ba-radio,
+.ba-theme .ba-dock-item,
+.ba-theme .ba-check,
+.ba-theme .ba-switch,
+.ba-theme .ba-check--chip,
+.ba-theme .ba-check--card,
+.ba-theme .ba-radio--card,
+.ba-theme .ba-radio--pill,
+.ba-theme .ba-radio--segment,
+.ba-theme .ba-settings__tab,
+.ba-theme .ba-settings__nav-item,
+.ba-theme .ba-bottom-nav__item{
+  cursor:var(--ba-cursor-pointer);
+}
+
+/* Keep relational selectors separate for browsers without :has(). */
+.ba-theme label:has(> input[type="checkbox"],> input[type="radio"]){
+  cursor:var(--ba-cursor-pointer);
+}
+
+.ba-theme input[type="text"],
+.ba-theme input[type="search"],
+.ba-theme input[type="email"],
+.ba-theme input[type="url"],
+.ba-theme input[type="tel"],
+.ba-theme input[type="password"],
+.ba-theme input[type="number"],
+.ba-theme input:not([type]),
+.ba-theme textarea,
+.ba-theme [contenteditable="true"],
+.ba-theme [contenteditable=""]{
+  cursor:var(--ba-cursor-text);
+}
+
+.ba-theme button:disabled,
+.ba-theme input:disabled,
+.ba-theme select:disabled,
+.ba-theme textarea:disabled,
+.ba-theme :disabled,
+.ba-theme [aria-disabled="true"],
+.ba-theme input[aria-disabled="true"],
+.ba-theme a[aria-disabled="true"],
+.ba-theme .ba-button:disabled,
+.ba-theme .ba-bottom-nav__item:disabled{
+  cursor:var(--ba-cursor-not-allowed);
+}
+
+.ba-theme label:has(input:disabled, input[aria-disabled="true"]),
+.ba-theme label[aria-disabled="true"]:has(input),
+.ba-theme .ba-check:has(input:disabled),
+.ba-theme .ba-check--chip:has(input:disabled),
+.ba-theme .ba-check--card:has(input:disabled),
+.ba-theme .ba-switch:has(input:disabled),
+.ba-theme .ba-radio:has(input:disabled){
+  cursor:var(--ba-cursor-not-allowed);
+}
+
+/* Utility classes */
+.ba-cursor-default{cursor:var(--ba-cursor-default)!important}
+.ba-cursor-pointer{cursor:var(--ba-cursor-pointer)!important}
+.ba-cursor-text{cursor:var(--ba-cursor-text)!important}
+.ba-cursor-vertical-text{cursor:var(--ba-cursor-vertical-text)!important}
+.ba-cursor-wait{cursor:var(--ba-cursor-wait)!important}
+.ba-cursor-progress{cursor:var(--ba-cursor-progress)!important}
+.ba-cursor-help{cursor:var(--ba-cursor-help)!important}
+.ba-cursor-crosshair{cursor:var(--ba-cursor-crosshair)!important}
+.ba-cursor-cell{cursor:var(--ba-cursor-cell)!important}
+.ba-cursor-copy{cursor:var(--ba-cursor-copy)!important}
+.ba-cursor-alias{cursor:var(--ba-cursor-alias)!important}
+.ba-cursor-context-menu{cursor:var(--ba-cursor-context-menu)!important}
+.ba-cursor-no-drop{cursor:var(--ba-cursor-no-drop)!important}
+.ba-cursor-not-allowed{cursor:var(--ba-cursor-not-allowed)!important}
+.ba-cursor-grab{cursor:var(--ba-cursor-grab)!important}
+.ba-cursor-grabbing{cursor:var(--ba-cursor-grabbing)!important}
+.ba-cursor-all-scroll{cursor:var(--ba-cursor-all-scroll)!important}
+.ba-cursor-move{cursor:var(--ba-cursor-move)!important}
+.ba-cursor-col-resize{cursor:var(--ba-cursor-col-resize)!important}
+.ba-cursor-row-resize{cursor:var(--ba-cursor-row-resize)!important}
+.ba-cursor-ew-resize{cursor:var(--ba-cursor-ew-resize)!important}
+.ba-cursor-ns-resize{cursor:var(--ba-cursor-ns-resize)!important}
+.ba-cursor-nwse-resize{cursor:var(--ba-cursor-nwse-resize)!important}
+.ba-cursor-nesw-resize{cursor:var(--ba-cursor-nesw-resize)!important}
+.ba-cursor-zoom-in{cursor:var(--ba-cursor-zoom-in)!important}
+.ba-cursor-zoom-out{cursor:var(--ba-cursor-zoom-out)!important}
+.ba-cursor-pencil{cursor:var(--ba-cursor-pencil)!important}
+.ba-cursor-color-picker{cursor:var(--ba-cursor-color-picker)!important}
+.ba-cursor-dnd-ask{cursor:var(--ba-cursor-dnd-ask)!important}
+.ba-cursor-center-ptr{cursor:var(--ba-cursor-center-ptr)!important}
+.ba-cursor-down-arrow{cursor:var(--ba-cursor-down-arrow)!important}
+.ba-cursor-left-arrow{cursor:var(--ba-cursor-left-arrow)!important}
+.ba-cursor-right-arrow{cursor:var(--ba-cursor-right-arrow)!important}
+.ba-cursor-right-ptr{cursor:var(--ba-cursor-right-ptr)!important}
+.ba-cursor-pirate{cursor:var(--ba-cursor-pirate)!important}
+
+/* Opt-out subtree */
+.ba-theme[data-ba-cursors="off"],
+.ba-theme [data-ba-cursors="off"]{
+  /* Break inheritance from the themed parent before restoring UA styles. */
+  cursor:auto !important;
+}
+.ba-theme[data-ba-cursors="off"] *,
+.ba-theme [data-ba-cursors="off"] *{
+  cursor:auto !important;
+  cursor:revert !important;
+}

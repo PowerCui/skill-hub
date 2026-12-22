@@ -7,8 +7,8 @@
 `verify_delivery.py` 只认真实渲染。但另外三条轴没切，于是交付**过期时系统无法察觉**
 （GOTCHAS #56，本轮实证：交付出去的成片是旧页面，靠人眼抽帧看 181s 才发现）：
 
-1. **介质**：审阅用活舞台 vs 交付用渲染成片；
-2. **来源版本**：这份交付是从哪一版 composition / 哪一版 store revision 渲出来的；
+1. **介质**：审阅用实时预览桥 vs 交付用渲染成片；
+2. **来源版本**：这份交付是从哪一版分镜与工程源渲出来的；
 3. **产物归属**：哪些文件属于工程态（可丢可重算），不得留在 `edit/` 冒充底片。
 
 本工具把 1–3 收敛成一件事：**交付自带来源指纹**。`capture` 在任何一次交付导出后写一份
@@ -59,21 +59,12 @@ def entry(path: Path) -> dict | None:
     return {"path": str(path), "sha256": sha256(path), "bytes": path.stat().st_size}
 
 
-def head_revisions(project: Path) -> dict[str, str]:
-    head = project / "visual_screens" / "_internal" / "06_workbench" / "head.json"
-    if not head.is_file():
-        return {}
-    try:
-        doc = json.loads(head.read_text(encoding="utf-8"))
-    except json.JSONDecodeError:
-        return {}
-    return {k: (v or {}).get("revision") for k, v in (doc.get("pages") or {}).items()}
-
-
 def source_paths(project: Path, *, include_review: bool = True) -> dict[str, Path]:
-    """Track authored files and used media, excluding render caches, lookdev approvals, and unused footage."""
+    """Track authored files and used media, excluding render caches, Visual QA sheets, and unused footage."""
     paths = {}
-    for rel in ('recompose.json', 'edit/edl.json', 'edit/segment_durations.json',
+    for rel in ('frame.json', 'material/frame/tokens.json',
+                'edit/edl.json', 'edit/segment_durations.json', 'edit/cut-map.json',
+                'edit/montage-plan.json', 'edit/shot-list.json',
                 'edit/subtitles.srt', 'edit/caption_words.json', 'edit/captions.json',
                 'timeline/timeline.json', 'timeline/choreography.json', 'edit/timeline/timeline.json',
                 'storyboard.json', 'edit/storyboard.json', 'edit/sfx-plan.json'):
@@ -88,23 +79,6 @@ def source_paths(project: Path, *, include_review: bool = True) -> dict[str, Pat
             rel_rem = p.relative_to(rem)
             if rel_rem.parts[0] in ('src', 'public') or p.name in ('package.json', 'tsconfig.json', 'remotion.config.ts'):
                 paths[p.relative_to(project).as_posix()] = p
-    comp = project / 'composition'
-    excluded = {'_render', 'renders', 'node_modules', '.hyperframes', '.git'}
-    for p in sorted(comp.rglob('*')):
-        if not p.is_file() or p.name.endswith('.sources.json') or excluded.intersection(p.relative_to(comp).parts): continue
-        if p.suffix.lower() in {'.html', '.js', '.css', '.json', '.svg'}:
-            paths[p.relative_to(project).as_posix()] = p
-            body = p.read_text(encoding='utf-8', errors='replace')
-            for raw in re.findall(r'''(?:src|href)\s*=\s*["']([^"']+)|url\(\s*["']?([^)'"\s]+)''', body):
-                ref = next((x for x in raw if x), '')
-                parsed = urlparse(ref)
-                if not ref or ref.startswith(('#', '//')) or parsed.scheme: continue
-                target = (p.parent / unquote(parsed.path)).resolve()
-                if target.is_file() and target.is_relative_to(project.resolve()):
-                    paths[target.relative_to(project.resolve()).as_posix()] = target
-    for name in ('audio.m4a', 'audio.mp3', 'audio.wav', 'person.mp4'):
-        p = comp / 'assets' / name
-        if p.is_file(): paths[p.relative_to(project).as_posix()] = p
     # Existing review/import contracts cover dynamic assets not visible in markup.
     contracts = [project / 'timeline/timeline.json']
     if include_review: contracts.append(project / 'review/review_data.json')
@@ -134,12 +108,6 @@ def source_digest(project: Path) -> str:
 
 def capture(project: Path) -> dict:
     """采集当前工程态。只读，不改任何东西。"""
-    wb = project / "visual_screens" / "_internal" / "06_workbench" / "revisions"
-    pages: dict[str, dict] = {}
-    for page, rev in head_revisions(project).items():
-        svg = wb / str(rev) / "page.svg"
-        pages[page] = {"revision": rev, "svg": entry(svg)}
-
     sources = source_entries(project)
     out_dir = project / "成品"
     deliverables = [entry(p) for p in sorted(out_dir.rglob("*")) if p.is_file() and p.name != "delivery.json"]
@@ -157,7 +125,6 @@ def capture(project: Path) -> dict:
         "stage": "delivery",
         "captured_at": datetime.now(timezone.utc).isoformat(),
         "sources": sources,
-        "pages": pages,
         'inputs': inputs,
         "deliverables": [d for d in deliverables if d],
     }
@@ -184,21 +151,6 @@ def compare(saved: dict, now: dict) -> list[str]:
             diff.append(f"源 {key}：指纹里没有记录（当前 {cur['sha256'][:12]}）")
         elif old["sha256"] != cur["sha256"]:
             diff.append(f"源 {key} 已变 → 交付过期：指纹 {old['sha256'][:12]} / 当前 {cur['sha256'][:12]}")
-
-    for page in sorted(set(now.get('pages') or {}) | set(saved.get('pages') or {})):
-        cur = (now.get('pages') or {}).get(page)
-        old = (saved.get("pages") or {}).get(page)
-        if cur is None:
-            diff.append(f'页 {page}：当前已删除 → 交付过期')
-            continue
-        if old is None:
-            diff.append(f"页 {page}：指纹里没有记录（当前 revision {cur.get('revision')}）")
-            continue
-        if old.get("revision") != cur.get("revision"):
-            diff.append(f"页 {page} revision 已变：指纹 {old.get('revision')} / 当前 {cur.get('revision')} → 交付过期")
-        o, c = old.get("svg") or {}, cur.get("svg") or {}
-        if o.get("sha256") and c.get("sha256") and o["sha256"] != c["sha256"]:
-            diff.append(f"页 {page} SVG 内容已变 → 交付过期")
 
     saved_files = {d["path"]: d for d in (saved.get("deliverables") or [])}
     now_files = {d["path"]: d for d in (now.get("deliverables") or [])}
@@ -232,7 +184,7 @@ def main() -> int:
         target.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         n_src = sum(1 for v in doc["sources"].values() if v)
         print(f"已写指纹 → {target}")
-        print(f"  源 {n_src} 项 · 页面 {len(doc['pages'])} 页 · 成品 {len(doc['deliverables'])} 个")
+        print(f"  源 {n_src} 项 · 成品 {len(doc['deliverables'])} 个")
         return 0
 
     src = Path(args.file).resolve() if args.file else default

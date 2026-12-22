@@ -36,6 +36,7 @@ def _load(name: str):
 
 duration_plan = _load("duration_plan")
 _edl = _load("_edl")
+srt_export = _load("srt_export")
 
 
 class PlanTests(unittest.TestCase):
@@ -111,6 +112,74 @@ class PlanTests(unittest.TestCase):
         tag, entry, how = _edl.render_record(self.edit)
         self.assertEqual(how, "digest")
         self.assertFalse(entry.get("projected"))
+
+    def test_write_plan_prunes_stale_edl_entries_and_keeps_same_edl_entries(self):
+        digest = _edl.edl_digest(self.edit / "edl.json")
+        (self.edit / "segment_durations.json").write_text(json.dumps({
+            "stale_preview": {"durations": [1.0], "total_s": 1.0, "edl_sha256": "deadbeef", "fps": 30.0},
+            "cut": {"durations": [25.1, 5.866667], "total_s": 30.966667, "edl_sha256": digest, "fps": 30.0},
+        }), encoding="utf-8")
+        duration_plan.write_plan(self.edit, fps=30.0)
+        blob = json.loads((self.edit / "segment_durations.json").read_text(encoding="utf-8"))
+        self.assertNotIn("stale_preview", blob)
+        self.assertIn("cut", blob)
+        self.assertIn("plan", blob)
+
+    def test_write_plan_keeps_legacy_raw_digest_entry_while_pruning_stale(self):
+        canonical_digest = _edl.edl_digest(self.edit / "edl.json")
+        raw_digest = _edl.edl_raw_digest(self.edit / "edl.json")
+        self.assertNotEqual(canonical_digest, raw_digest)
+        (self.edit / "segment_durations.json").write_text(json.dumps({
+            "older_edl": {"durations": [1.0], "total_s": 1.0, "edl_sha256": "deadbeef", "fps": 30.0},
+            "legacy_final": {"durations": [25.1, 5.866667], "total_s": 30.966667, "edl_sha256": raw_digest, "fps": 30.0},
+            "canonical_cut": {"durations": [25.1, 5.866667], "total_s": 30.966667, "edl_sha256": canonical_digest, "fps": 30.0},
+        }), encoding="utf-8")
+        duration_plan.write_plan(self.edit, fps=30.0)
+        blob = json.loads((self.edit / "segment_durations.json").read_text(encoding="utf-8"))
+        self.assertNotIn("older_edl", blob)
+        self.assertIn("legacy_final", blob)
+        self.assertIn("canonical_cut", blob)
+        self.assertIn("plan", blob)
+
+    def test_measured_total_ms_digest_lookup_and_stale_refusal(self):
+        digest = _edl.edl_digest(self.edit / "edl.json")
+        (self.edit / "segment_durations.json").write_text(json.dumps({
+            "preview": {"durations": [1.0, 2.0], "total_s": 9.0, "edl_sha256": "old"},
+            "final": {"durations": [25.1, 5.84], "total_s": 30.94, "edl_sha256": digest},
+        }), encoding="utf-8")
+        self.assertEqual(_edl.measured_total_ms(self.edit), (30940, "digest", "final"))
+
+        (self.edit / "segment_durations.json").write_text(json.dumps({
+            "final": {"durations": [1.0], "total_s": 12.5, "edl_sha256": "previous-edit"},
+        }), encoding="utf-8")
+        ms, how, _tag = _edl.measured_total_ms(self.edit)
+        self.assertIsNone(ms)
+        self.assertEqual(how, "mismatch")
+
+        (self.edit / "segment_durations.json").write_text(json.dumps({
+            "first": {"durations": [1.0], "total_s": 8.0},
+            "second": {"durations": [1.0], "total_s": 11.0},
+        }), encoding="utf-8")
+        self.assertEqual(_edl.measured_total_ms(self.edit), (11000, "no-digest", "second"))
+
+    def test_duration_record_and_captions_respect_require_projected(self):
+        digest = _edl.edl_digest(self.edit / "edl.json")
+        (self.edit / "segment_durations.json").write_text(json.dumps({
+            "final": {"durations": [25.1, 5.9], "total_s": 31.0, "edl_sha256": digest},
+            "plan": {"durations": [25.1, 5.866667], "total_s": 30.966667, "edl_sha256": digest, "projected": True},
+        }), encoding="utf-8")
+        tl_path = self.edit / "timeline" / "timeline.json"
+        tl_path.parent.mkdir(parents=True, exist_ok=True)
+        tl_path.write_text(json.dumps({"chapters": [{"steps": [{"startMs": 0, "endMs": 30967}]}], "timeSource": "projected"}), encoding="utf-8")
+
+        durations, source, _tag, problem = _edl.duration_record(self.edit, 2, require_projected=True)
+        self.assertEqual(durations, [25.1, 5.866667])
+        self.assertEqual(source, "projected")
+        self.assertIsNone(problem)
+
+        cap_durs, cap_src = srt_export._measured_durations(self.edit, self.edit / "edl.json", 2, strict=False)
+        self.assertEqual(cap_durs, [25.1, 5.866667])
+        self.assertEqual(cap_src, "projected")
 
 
 if __name__ == "__main__":

@@ -64,21 +64,20 @@ async function validateComponent(filePath) {
         return;
       }
 
-      if (node.type === 'TsInterfaceDeclaration' && node.id.value.endsWith('Props')) {
+      if ((node.type === 'TsInterfaceDeclaration' || node.type === 'TsTypeAliasDeclaration') && node.id?.value?.endsWith('Props')) {
         hasInterface = true;
         if (parent?.type === 'ExportDeclaration') {
           hasExportedInterface = true;
         }
       }
 
-      // Check for hardcoded hex values in strings
-      if (node.type === 'StringLiteral' && HEX_COLOR_REGEX.test(node.value)) {
-        colorIssues.push(node.value);
-      }
-
-      // Check for rgba() color strings
-      if (node.type === 'StringLiteral' && RGBA_COLOR_REGEX.test(node.value)) {
-        colorIssues.push(node.value);
+      // Check for hardcoded colors in string and template literals. Template
+      // literals keep their text in TemplateElement nodes, not StringLiteral.
+      const text = node.type === 'StringLiteral' ? node.value
+        : node.type === 'TemplateElement' ? (node.cooked ?? node.raw) : null;
+      if (typeof text === 'string') {
+        if (HEX_COLOR_REGEX.test(text)) colorIssues.push(text);
+        if (RGBA_COLOR_REGEX.test(text)) colorIssues.push(text);
       }
 
       // Check for HTML elements used as JSX tags

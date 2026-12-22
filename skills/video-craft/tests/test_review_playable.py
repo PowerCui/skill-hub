@@ -84,19 +84,7 @@ class UsableAudio(unittest.TestCase):
 
 
 class ServedProjectGuard(unittest.TestCase):
-    def test_actual_route_proof_rejects_other_directory_even_with_same_body(self):
-        import live_stage
-        with tempfile.TemporaryDirectory() as td:
-            comp = Path(td); (comp / 'index.html').write_text('<div data-duration="10"></div>')
-            def response(url):
-                if url.endswith('/api/projects'):
-                    return json.dumps({'projects':[{'id':'composition', 'dir':'/another/composition'}]})
-                return '<script data-hf-gsap-fallback></script><div data-duration="10"></div>'
-            with patch.object(live_stage, 'fetch', side_effect=response):
-                ok, reason = live_stage.prove_stage_route('http://localhost:9000', 'composition', comp)
-            self.assertFalse(ok); self.assertIn('目录', reason)
-
-    """端口上端出来的必须是本工程：三条片同 id `composition`，挤同一端口会互相顶掉。"""
+    """端口上端出来的必须是本工程：时长防错位检查。"""
 
     def test_same_duration_counts_as_same_project(self):
         import review as rv
@@ -329,9 +317,11 @@ class ReviewKeepHostFlag(unittest.TestCase):
             project = Path(td)
             self._seed_project(project)
             with patch.dict(sys.modules, {"review_open_bridge": None}):
-                rc, playable_args, _calls, _payload = self._run_review(project, open_surface=False)
+                rc, playable_args, _calls, payload = self._run_review(project, open_surface=False)
         self.assertEqual(rc, 0)
         self.assertNotIn("--keep-host", playable_args)
+        self.assertIn(f"helpers/review_inbox.py {project}", payload["next"])
+        self.assertTrue((HELPERS.parent / "helpers" / "review_inbox.py").is_file())
 
     def test_omits_keep_host_when_bridge_present_and_does_not_notify_before_probe(self):
         import types

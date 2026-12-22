@@ -1,6 +1,8 @@
 ---
 name: simplify-codebase
-description: 代码简化审计与授权范围内的复杂度回收：基于证据删除死代码、重复状态、冗余 API/分层与过度设计。
+description: Simplification audit or authorized codebase simplification whose stated objective is to remove accidental complexity. Use for evidence-backed deletion or consolidation of dead code, duplicate state, redundant APIs or layers, ownerless abstractions, obsolete compatibility or design records, and over-engineering in any language; also use for 代码简化 or 熵回收. Do not use for general code review, onboarding, style-only refactoring, or performance tuning.
+metadata:
+  internal: true
 category: dev
 tags: [refactoring, dead-code, complexity, audit]
 version: 0.1.0
@@ -8,7 +10,6 @@ author: tt-a1i
 license: MIT
 source_url: "https://github.com/tt-a1i/archify/tree/main/.agents/skills/simplify-codebase"
 ---
-
 # Simplify Codebase
 
 Reduce the number of concepts and obligations a codebase must keep coherent. Line-count reduction is supporting evidence, not the objective. A successful run may conclude that the inspected surface is already justified.
@@ -85,9 +86,3 @@ If the user asks to combine findings from another branch, pull request, task, or
 For a survey, report coverage, ranked proof records, rejected or unresolved high-value leads, and the next fact needed for each uncertainty.
 
 For a change, complete the validation and operation receipt defined in [execution-and-recovery.md](references/execution-and-recovery.md). Report each validation layer separately; a narrow green check does not establish broader runtime, deployment, or user acceptance.
-
-
----
-
-> 来源：https://github.com/tt-a1i/archify/tree/main/.agents/skills/simplify-codebase（原始路径：archify/.agents/skills/simplify-codebase）
-> 作者：tt-a1i · 许可：MIT · 配套文件已完整搬运至本目录。

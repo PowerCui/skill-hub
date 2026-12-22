@@ -1,15 +1,19 @@
 ---
 name: archify-pr
-description: 用可视化架构图、流程图、时序图讲解分支改动与 GitHub PR / GitLab MR 变更。
+description: "Explain git branch changes, diffs, GitHub pull requests and GitLab merge requests with architecture, workflow, sequence, ERD or lifecycle diagrams. Offer optional diagrams for material architecture, flow, schema or async-state changes. Build and attach Camo-safe dual-theme story or static diagrams when the user agrees or asks. Requires the core archify Skill."
+license: Apache-2.0
+metadata:
+  version: "3.4"
+  author: tt-a1i
 category: dev
 tags: [diagram, pull-request, code-review, git]
 version: 0.1.0
 author: tt-a1i
-license: MIT
 source_url: "https://github.com/tt-a1i/archify/tree/main/archify-pr"
 ---
-
 # Archify PR
+
+> **Prerequisite:** This Skill requires the core `archify` Skill (`archify/bin/archify.mjs`). Install both together for your target agent with `npx -y skills@latest add https://archify.si --skill archify --skill archify-pr --agent <agent> --global --copy --yes` (omit `--global` for a project-only install; on native Windows, install Devin without `--global`).
 
 Turn a branch change or pull request into diagrams that show what changed, where it propagates, and with what neighbours. Read the code as the authority; report evidence, never a risk verdict.
 
@@ -27,7 +31,7 @@ The wrapper delegates unchanged to the installed core `archify/bin/archify.mjs`.
 
 When the user asks to explain or visualize a PR, a branch change, or a `git diff`, or to run `archify pr`, start the workflow directly. Read [`references/pr-workflow.md`](references/pr-workflow.md), pin the three-dot range from `git merge-base`, and build the pack; do not ask whether a diagram is wanted.
 
-For GitLab merge requests, build static views with `--platform gitlab` and attach them to a comment using the full MR URL. On GitHub, use the target from the request or preflight policy. When only the default applies and the shared PR already has a written description, show the attach dry run or confirm the target before writing.
+For GitLab merge requests, build with `--platform gitlab`, including a story walkthrough when the change warrants one, and attach to a comment using the full MR URL. On GitHub, use the target from the request or preflight policy. When only the default applies and the shared PR already has a written description, show the attach dry run or confirm the target before writing.
 
 ### Ordinary PR preparation
 
@@ -73,7 +77,7 @@ When unsure, stay silent. A missed offer costs less than an unwanted interruptio
 Use the user's current language and at most three short lines:
 
 1. Name the part of this diff that is hard to read, concretely.
-2. State the concrete value: for example one looping story walkthrough plus collapsible static before/after diagrams, hosted through GitHub `user-attachments`. On GitLab, offer static diagrams in an MR comment.
+2. State the concrete value: for example one looping story walkthrough plus collapsible static before/after diagrams, hosted through GitHub `user-attachments`. On GitLab, offer the same story walkthrough and static diagrams in an MR comment.
 3. Say it is optional. If the user declines or ignores it, finish the text-only PR and do not ask again.
 
 ## Build and attach
@@ -97,9 +101,3 @@ If the wrapper exits with `archify-pr/core-skill-missing`, the core `archify` Sk
 - Cite repository paths and lines at the pinned revisions.
 - Never write `SAFE`, `LOW RISK`, `MERGEABLE`, `NO IMPACT`, `VERIFIED PR` or any other risk verdict. Report counts, names and diagrams; the reviewer owns the verdict.
 - Do not pad a pack with a view whose only content is `unchanged`.
-
-
----
-
-> 来源：https://github.com/tt-a1i/archify/tree/main/archify-pr（原始路径：archify/archify-pr）
-> 作者：tt-a1i · 许可：MIT · 配套文件已完整搬运至本目录。

@@ -20,6 +20,8 @@ agent 的 `feedback/*.jsonl` 读法里、chapterId 折不出 `feedback/`、缺�
 The record schema is the agent-side contract from `references/review-ui.md`; these tests write
 every documented field and require it back unchanged.
 """
+from __future__ import annotations
+
 import functools
 import http.server
 import importlib.util
@@ -357,6 +359,104 @@ class InboxCase(SurfaceWrittenCase):
         self.assertFalse(receipt["ok"])
         self.assertIn("unitId 不在当前审阅快照", receipt["rejected"][0]["reason"])
 
+    def test_old_snapshot_stale_unit_records_are_skipped_while_current_records_import(self):
+        (self.project / "review" / "review_data.json").write_text(json.dumps({
+            "snapshot": "snap-v2",
+            "binding": {"version": "video-craft-binding/1.0.0", "units": [
+                {"unitId": "visual:hero", "chapterId": "intro"},
+                {"unitId": "visual:moved", "chapterId": "body"},
+            ]}
+        }), encoding="utf-8")
+        post_submissions(self.project, [
+            dict(RECORD, unitId="visual:deleted", chapterId="intro", snapshot="snap-v1", text="已删旧段"),
+            dict(RECORD, unitId="visual:moved", chapterId="intro", snapshot="snap-v1", text="重排前旧章节"),
+            dict(RECORD, unitId="visual:hero", chapterId="intro", snapshot="snap-v2", text="本轮有效意见"),
+        ])
+        receipt = INBOX.import_submissions(self.project)
+        self.assertTrue(receipt["ok"], receipt)
+        self.assertEqual(receipt["rejected"], [])
+        self.assertEqual(len(receipt["skipped"]), 2)
+        for item in receipt["skipped"]:
+            self.assertEqual(item["reason"], "历史反馈（旧快照且段落已变更，已跳过）")
+        self.assertEqual(len(receipt["imported"]), 1)
+        written = self.lines("intro.jsonl")
+        self.assertEqual(len(written), 1)
+        self.assertEqual(written[0]["text"], "本轮有效意见")
+
+    def test_current_snapshot_or_empty_text_is_still_strictly_rejected(self):
+        (self.project / "review" / "review_data.json").write_text(json.dumps({
+            "snapshot": "snap-v2",
+            "binding": {"version": "video-craft-binding/1.0.0", "units": [
+                {"unitId": "visual:hero", "chapterId": "intro"},
+            ]}
+        }), encoding="utf-8")
+        post_submissions(self.project, [
+            dict(RECORD, unitId="visual:missing", chapterId="intro", snapshot="snap-v2", text="当前快照缺段"),
+            dict(RECORD, unitId="visual:missing", chapterId="intro", text="无快照缺段"),
+            dict(RECORD, unitId="visual:hero", chapterId="other", snapshot="snap-v2", text="当前快照错章"),
+            dict(RECORD, unitId="visual:missing", chapterId="intro", snapshot="snap-v1", text="   "),
+        ])
+        receipt = INBOX.import_submissions(self.project)
+        self.assertFalse(receipt["ok"])
+        self.assertEqual(receipt["skipped"], [])
+        self.assertEqual(len(receipt["rejected"]), 4)
+        self.assertIn("unitId 不在当前审阅快照", receipt["rejected"][0]["reason"])
+        self.assertIn("unitId 不在当前审阅快照", receipt["rejected"][1]["reason"])
+        self.assertIn("unitId 与 chapterId 不匹配", receipt["rejected"][2]["reason"])
+        self.assertIn("反馈内容为空", receipt["rejected"][3]["reason"])
+        self.assertFalse((self.project / "feedback").exists())
+
+    def test_cli_exits_zero_when_only_old_snapshot_records_are_skipped(self):
+        import contextlib
+        import io
+        (self.project / "review" / "review_data.json").write_text(json.dumps({
+            "snapshot": "snap-v2",
+            "binding": {"version": "video-craft-binding/1.0.0", "units": [
+                {"unitId": "visual:hero", "chapterId": "intro"},
+            ]}
+        }), encoding="utf-8")
+        post_submissions(self.project, [
+            dict(RECORD, unitId="visual:deleted", chapterId="intro", snapshot="snap-v1", text="旧段落意见"),
+            dict(RECORD, unitId="visual:hero", chapterId="intro", snapshot="snap-v2", text="新段落意见"),
+        ])
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = INBOX.main([str(self.project)])
+        self.assertEqual(rc, 0, buf.getvalue())
+        payload = json.loads(buf.getvalue())
+        self.assertTrue(payload["ok"])
+        self.assertEqual(len(payload["skipped"]), 1)
+        self.assertEqual(len(payload["imported"]), 1)
+
+    def test_route_of_distinguishes_import_skip_and_reject(self):
+        (self.project / "review" / "review_data.json").write_text(json.dumps({
+            "snapshot": "snap-v2",
+            "binding": {"version": "video-craft-binding/1.0.0", "units": [
+                {"unitId": "visual:hero", "chapterId": "intro"},
+            ]}
+        }), encoding="utf-8")
+        fname, routed, err = INBOX.route_of(
+            dict(RECORD, unitId="visual:hero", chapterId="intro", snapshot="snap-v2"),
+            self.project,
+        )
+        self.assertEqual(fname, "intro.jsonl")
+        self.assertIsNone(err)
+        self.assertEqual(routed["unitId"], "visual:hero")
+
+        fname, routed, err = INBOX.route_of(
+            dict(RECORD, unitId="visual:deleted", chapterId="intro", snapshot="snap-v1", text="旧段落意见"),
+            self.project,
+        )
+        self.assertIsNone(fname)
+        self.assertIsNone(err)
+
+        fname, routed, err = INBOX.route_of(
+            dict(RECORD, unitId="visual:missing", chapterId="intro", snapshot="snap-v2", text="当前快照缺段"),
+            self.project,
+        )
+        self.assertIsNone(fname)
+        self.assertIn("unitId 不在当前审阅快照", err)
+
     def test_garbage_submissions_are_refused_not_written(self):
         path = post_submissions(self.project, [])
         path.write_text("not json", encoding="utf-8")
@@ -381,6 +481,114 @@ class InboxCase(SurfaceWrittenCase):
         (self.project / SURFACE.SURFACE_REL).unlink(missing_ok=True)
         with self.assertRaises(ValueError):
             INBOX.import_submissions(self.project)
+
+    def _seed_snapshot_and_live_hash(self, snapshot: str = "snap-envelope-1") -> tuple[str, str]:
+        import sys
+        helpers = str(HELPERS)
+        internal = str(HELPERS / "_internal")
+        for p in (helpers, internal):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from state_fingerprint import source_digest, source_entries
+
+        src = self.project / "frame.json"
+        src.write_text('{"canvas":{"w":1920,"h":1080,"fps":30}}', encoding="utf-8")
+        manifest = [
+            {"path": k, "size": v["bytes"], "sha256": v["sha256"]}
+            for k, v in source_entries(self.project).items()
+            if not k.startswith("review/")
+        ]
+        (self.project / "review" / "review_data.json").write_text(
+            json.dumps({"snapshot": snapshot, "sourceManifest": manifest}, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        return snapshot, source_digest(self.project)
+
+    def test_top_level_approval_envelope_records_approvals_idempotently_and_skips_feedback(self):
+        snapshot, live_hash = self._seed_snapshot_and_live_hash()
+        path = INBOX.submissions_path(self.project)
+        path.write_text(json.dumps({
+            "contract_version": "video-craft-review-submissions/1.0.0",
+            "surface": "video-craft/visual",
+            "updated_at": "2026-12-06T12:00:00Z",
+            "approval": {
+                "kind": "browser-approval",
+                "approved": True,
+                "snapshotHash": snapshot,
+                "liveSourceHash": live_hash,
+                "note": "网页快捷确认可导出",
+            },
+            "records": [],
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+        dry_receipt = INBOX.import_submissions(self.project, dry_run=True)
+        self.assertTrue(dry_receipt["ok"], dry_receipt)
+        self.assertEqual(dry_receipt["approval"]["status"], "would-record")
+        self.assertFalse((self.project / "review" / "approvals.json").exists())
+
+        receipt = INBOX.import_submissions(self.project)
+        self.assertTrue(receipt["ok"], receipt)
+        self.assertEqual(receipt["imported"], [])
+        self.assertEqual(receipt["approval"]["status"], "recorded")
+        self.assertFalse((self.project / "feedback").exists(), "approval must never land in feedback/*.jsonl")
+
+        approvals_doc = json.loads((self.project / "review" / "approvals.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(approvals_doc["records"]), 1)
+        entry = approvals_doc["records"][0]
+        self.assertEqual(entry["kind"], "browser-approval")
+        self.assertEqual(entry["snapshot"], snapshot)
+        self.assertEqual(entry["liveSourceHash"], live_hash)
+        self.assertEqual(entry["note"], "网页快捷确认可导出")
+
+        # Repeat import must be strictly idempotent and not duplicate approval records.
+        again = INBOX.import_submissions(self.project)
+        self.assertTrue(again["ok"], again)
+        self.assertEqual(again["approval"]["status"], "already-recorded")
+        approvals_after = json.loads((self.project / "review" / "approvals.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(approvals_after["records"]), 1)
+
+    def test_top_level_approval_ignores_unapproved_or_mismatched_hashes_and_separates_from_records(self):
+        snapshot, live_hash = self._seed_snapshot_and_live_hash()
+        path = INBOX.submissions_path(self.project)
+        approvals_file = self.project / "review" / "approvals.json"
+
+        for case_name, approval_payload in (
+            ("unapproved", {"kind": "browser-approval", "approved": False, "snapshotHash": snapshot, "liveSourceHash": live_hash}),
+            ("stale_snapshot", {"kind": "browser-approval", "approved": True, "snapshotHash": "old-snap", "liveSourceHash": live_hash}),
+            ("stale_live_hash", {"kind": "browser-approval", "approved": True, "snapshotHash": snapshot, "liveSourceHash": "deadbeef" * 8}),
+        ):
+            with self.subTest(case=case_name):
+                path.write_text(json.dumps({
+                    "contract_version": "video-craft-review-submissions/1.0.0",
+                    "surface": "video-craft/visual",
+                    "updated_at": "2026-12-06T12:00:00Z",
+                    "approval": approval_payload,
+                    "records": [],
+                }, ensure_ascii=False), encoding="utf-8")
+                rep = INBOX.import_submissions(self.project)
+                self.assertTrue(rep["ok"], rep)
+                self.assertFalse(approvals_file.exists())
+
+        # Mixed batch: valid approval + feedback record -> approval goes to approvals.json, feedback goes to feedback/*.jsonl
+        path.write_text(json.dumps({
+            "contract_version": "video-craft-review-submissions/1.0.0",
+            "surface": "video-craft/visual",
+            "updated_at": "2026-12-06T12:05:00Z",
+            "approval": {
+                "kind": "browser-approval",
+                "approved": True,
+                "snapshotHash": snapshot,
+                "liveSourceHash": live_hash,
+                "note": "整片确认可导出",
+            },
+            "records": [RECORD],
+        }, ensure_ascii=False), encoding="utf-8")
+        mixed = INBOX.import_submissions(self.project)
+        self.assertTrue(mixed["ok"], mixed)
+        self.assertEqual(mixed["approval"]["status"], "recorded")
+        self.assertEqual(len(mixed["imported"]), 1)
+        self.assertEqual(len(self.lines("intro.jsonl")), 1)
+        self.assertEqual(len(json.loads(approvals_file.read_text(encoding="utf-8"))["records"]), 1)
 
 
 # --- the surface itself -----------------------------------------------------
@@ -745,17 +953,12 @@ class ReviewPageTemplateTests(unittest.TestCase):
 
         自检问法：「我不想针对任何一个单位，只想说一句整体意见 —— 页面允许吗？」
         """
-        self.assertIn('data-mode="overall"', self.html)
-        self.assertIn('data-mode="step"', self.html)
-        # 默认落在「整片意见」：刚打开什么都没选时，不需要先点任何东西
+        self.assertIn('id="scope-toggle"', self.html)
+        self.assertIn('setMode("step")', self.html)
         self.assertIn('setMode("overall")', self.html)
-        # 整片那条的记录形状：带 phase、**不带**单位字段。
-        # 判据看的是整片那个分支返回了什么，而不是钉死整行源码 ——
-        # 原先 assertIn 的是字面源码，给整片记录补一个合法字段（adjustments，
-        # 2026-10-16 修的静默丢改动）就会把它弄红，而它想守的契约其实没被破坏。
         branch_start = self.html.index('if (fbMode === "overall")')
         branch = self.html[branch_start:self.html.index(
-            "const active = document.querySelector", branch_start)]
+            "const target =", branch_start)]
         self.assertIn('phase: "overall"', branch)
         for field in ("unitId", "chapterId", "stepId", "stepIndex", "caption", "durationMs"):
             with self.subTest(unit_field=field):
@@ -766,7 +969,7 @@ class ReviewPageTemplateTests(unittest.TestCase):
     def test_the_page_no_longer_requires_a_step_to_save(self):
         """旧行为：保存前先查 `state.step` —— 逐屏成了唯一入口。现在只在"当前屏"那一路查。"""
         start = self.html.index("async function save()")
-        body = self.html[start:self.html.index("document.getElementById(\"fb-mode\")", start)]
+        body = self.html[start:self.html.index('fbSaveBtn.addEventListener("click", save)', start)]
         self.assertIn('fbMode === "step" && !state.step', body)
         self.assertNotIn('if (!state.step) {', body)
 
@@ -806,12 +1009,12 @@ class ReviewPageTemplateTests(unittest.TestCase):
         这条守卫是"意见不能丢"那一类。
         """
         start = self.html.index("async function save()")
-        body = self.html[start:self.html.index("document.getElementById(\"fb-mode\")", start)]
+        body = self.html[start:self.html.index('fbSaveBtn.addEventListener("click", save)', start)]
         self.assertIn("if (saving) return;", body)
         self.assertIn("saving = true;", body)
         self.assertIn("saving = false;", body)
         # 守卫要在读文件之前（否则两次都已经读过了，守卫没意义）
-        self.assertLess(body.index("if (saving) return;"), body.index("collectRecords()"))
+        self.assertLess(body.index("if (saving) return;"), body.index("collectSubmissionsDoc()"))
 
     def test_the_stale_warning_also_reaches_the_record_not_only_the_human(self):
         """**只给人看的告警 = 机器看不见的告警**（模组规则 R5b）。
@@ -864,7 +1067,7 @@ class ReviewPageTemplateTests(unittest.TestCase):
         self.assertIn("restoreDraft();", boot)
         self.assertNotIn("if (data) restoreDraft();", boot)
         # Draft retrieval is an independent bridge operation; it runs before timeline loading.
-        self.assertIn('await restoreDraft();\n      await loadTimeline();', boot)
+        self.assertLess(boot.index("await restoreDraft();"), boot.index("await loadTimeline();"))
         self.assertIn('if (!draft) return;', self.html)
 
     def test_the_page_does_not_send_people_left_for_something_on_the_right(self):

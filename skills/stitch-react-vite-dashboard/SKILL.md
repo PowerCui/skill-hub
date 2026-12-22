@@ -1,6 +1,12 @@
 ---
 name: stitch-react-vite-dashboard
-description: 按 Stitch 设计稿搭建 React + Vite 仪表盘页面结构。
+description: Convert Stitch designs into production React + Vite dashboards with TanStack Query, accessible tokens from DESIGN.md, and Web3-ready patterns (ethers/viem).
+allowed-tools:
+  - "stitch*:*"
+  - "Read"
+  - "Write"
+  - "Bash"
+  - "web_fetch"
 category: dev
 tags: [stitch, react, dashboard, vite]
 version: 1.0.0
@@ -9,7 +15,6 @@ license: Apache-2.0
 source_url: "https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-build/skills/react-vite-dashboard"
 allowed_tools: [stitch*:*, Read, Write, Bash, web_fetch]
 ---
-
 # Stitch to React + Vite Dashboard
 
 You are a frontend engineer building **data-dense dashboards** from Stitch screens. Target stack: **React 18**, **Vite**, **TypeScript**, **TanStack Query**, **React Router**, and optional **ethers v6** or **viem** for on-chain reads.
@@ -22,9 +27,9 @@ You are a frontend engineer building **data-dense dashboards** from Stitch scree
 
 ## Workflow
 
-1. **Discover MCP prefix** — run `list_tools`, note the Stitch prefix (e.g. `stitch:`).
-2. **Fetch screen** — `[prefix]:get_screen` with project and screen IDs.
-3. **Download assets** — persist HTML/screenshot under `.stitch/designs/{screen}.html` and `.png`.
+1. **Discover MCP prefix & version** — run `list_tools`, note the Stitch prefix (e.g. `stitch:`) and whether the server exposes **V2** (`canvas_list`, `file_get`) or **V1** (`get_screen`, `download_file`).
+2. **Fetch screen metadata** — **V2 (`/mcp/v2`):** call `[prefix]:canvas_list` (`{"projectId": "<projectId>"}`) or `[prefix]:canvas_show` to get each node's `sourceUri` (if `canvas_list` rejects a legacy non-`DESIGN_V2` project, tell the user to open `https://stitch.withgoogle.com/projects/<projectId>` to upgrade it to Canvas); **V1 (`/mcp/v1`):** call `[prefix]:get_screen` with `{"name": "projects/{projectId}/screens/{screenId}"}`.
+3. **Download assets** — **V2 (`/mcp/v2`):** call `[prefix]:file_get` (`{"projectId": "<projectId>", "paths": ["<sourceUri>", "DESIGN.md"]}`) and write each entry's `content` to `.stitch/designs/{screen}.html`; **V1 (`/mcp/v1`):** call `[prefix]:download_file` with `htmlCode.name` (and `screenshot.name` when present, base64-decoding `image`). Do **not** fetch `downloadUrl` directly with `curl` or `web_fetch`.
 4. **Read DESIGN.md** — map `colors.*`, `typography.*`, `spacing.*` to CSS variables in `src/index.css`.
 5. **Generate components** — split into `src/components/`, `src/pages/`, `src/hooks/`.
 6. **Wire data** — use TanStack Query for async fetches; keep presentational components pure.
@@ -86,9 +91,3 @@ src/
 ## Stitch docs note
 
 When following links on [stitch.withgoogle.com/docs](https://stitch.withgoogle.com/docs/), use the full `https://stitch.withgoogle.com/docs/...` URL if relative navigation redirects incorrectly.
-
-
----
-
-> 来源：https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-build/skills/react-vite-dashboard（原始路径：stitch-skills/plugins/stitch-build/skills/react-vite-dashboard）
-> 作者：google-labs-code · 许可：Apache-2.0 · 配套文件已完整搬运至本目录。

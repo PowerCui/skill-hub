@@ -15,7 +15,7 @@
 `file://` 文档是不透明源（null origin）：外部 `<use href="...svg#id">` 与 `<script type="module">` 会被 CORS 拦截，`@font-face` 常回退，`localStorage` 不可用。需要图标、点击光效、自定义字体或本机保存时用 localhost/HTTP 打开；只要求图标时把所需 `<symbol>` 内联进页面。点击光效在 `file://` 下不会初始化，这是协议限制，不是 Edge 特例。
 6. 以项目的实际支持范围检查宽桌面、窄窗口、长中文/英文、200%缩放、键盘焦点和减少动态效果。示例断点760px与最小44px按钮高度是适配选择。
 
-完整换皮还需接入 [原版点击引擎](homepage-study.md) 的ba-effects-upstream.js及完整vendor目录。纯原生项目用自身的非交互overlay/粒子层移植原版算法、曲线和贴图，并转换鼠标坐标；保证模态弹窗上的层级。迁移时复制assets/fx与assets/background，勿删除看似黑底的发光纹理。`.ba-shell`提供网格和几何背景，两层反相透明度动画只用于装饰。
+网页完整换皮还需接入[原版点击引擎](homepage-study.md)的 `ba-effects-upstream.js` 及完整 vendor 目录。`.ba-shell` 提供网格和几何背景，两层反相透明度动画只用于装饰。原生窗口的接入方式见[原生点击动效](native-click.md)。
 
 HTML 参考：
 
@@ -48,7 +48,7 @@ HTML 参考：
 
 唯一主标题标志可使用生成后的透明PNG；SVG按目标实际支持情况使用或导出，字体/位图按原许可随包。不要以引入点击特效为由替换整套原生框架，也不要把桌面覆盖层应用当作目标应用的前端。
 
-纯原生点击动效以未修改上游1.3.9为依据：迁移原配置的Hermite/颜色/alpha曲线、Circle RGB纹理、Ring网格/溶解及Triangle图集帧，不沿用已撤销的500/1100ms校准。RGB和alpha分开保留，辉光与线性/sRGB合成需要框架对应绘制支持。目标只能2D近似时应说明视觉差异，不称为原样shader移植。
+使用 C++20 或 C ABI 时，可选内置 [Portable](../assets/BA-ClickFX-Portable/README.md) 或 [ba-click-fx-desktop](https://github.com/CialloKing/ba-click-fx-desktop) 的跨平台渲染 SDK。前者默认用 RGBA8 Screen 合成，后者返回线性浮点 RGBA，具体接法见[示例与说明](native-click.md)。自行移植 Web 模式时保留 1.3.9 的曲线、纹理、网格和溶解参数。仅能做 2D 近似时说明视觉差异。
 
 输入先从客户端/场景坐标换算到覆盖层逻辑坐标，处理DPI与滚动；每个顶级弹窗可能需要自己的覆盖层。装饰层不命中测试、不夺焦点；按下/松开/取消、失焦和销毁均正确释放。只在活跃粒子期间调度，减少动态效果时停用；不要增加全局鼠标钩子来模拟应用内反馈。验收包含真实连续点击、弹窗层级、缩放、像素非透明与寿命/旋转/缺口，不能只用编译成功或截图验收动态效果。
 

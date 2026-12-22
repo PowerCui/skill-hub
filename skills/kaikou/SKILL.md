@@ -1,6 +1,6 @@
 ---
 name: kaikou
-description: 声音克隆与配音技能：用克隆出的音色把文案念成自然口语，解决克隆声音一开口就像机器念稿的问题。
+description: 开口：用开源模型克隆自己的声音，配出听不出 AI 味的旁白。一整条流程：录底噪和预处理、分场景录参考、本地克隆（Qwen3-TTS / VoxCPM / LongCat）、每句配几遍让另一个 AI 回听挑选、把稿子改成人话、变速和停顿响度规整，外加空谷回响、老录音机、水下这类人声音效。Use when the user wants voice cloning, a cloned voice-over or narration, 声音克隆, 克隆配音, AI 配音去 AI 味, 口播稿改成人话, natural-sounding TTS narration, or voice effects like echo, old tape or underwater. 只改稿子、不配音，用人味（renwei）；想装好就用，或者在 Windows 上，用声音克隆傻瓜包（shaguokelong-qwen-tts）。
 category: content
 tags: [tts, voice-clone, audio, dubbing]
 version: 1.0.0
@@ -8,7 +8,6 @@ author: syydaniel
 license: MIT
 source_url: "https://github.com/syydaniel/kaikou"
 ---
-
 # 开口
 
 开源的克隆模型已经很强了，可同一个人、同一个模型，做出来的效果可以相差非常远。
@@ -21,8 +20,8 @@ source_url: "https://github.com/syydaniel/kaikou"
 
 | 步 | 做什么 | 产出 | 细节 |
 |---|---|---|---|
-| 1 录音与预处理 | 先空录 5 秒量底噪；环境不行先换环境；清理参考 | `ref/room.wav`、`ref/*_clean.wav` | docs/01_录音与预处理.md |
-| 2 分场景录参考 | 讲解、聊天、讲故事、中英夹杂、有劲的开场，每种 3 遍 | `ref/<场景>/` | docs/02_分场景参考.md |
+| 1 录音与预处理 | 先空录 5 秒量底噪；环境不行先换环境；清理参考 | `ref/raw/`（原始录音）、`ref/<场景>/`（`ref.wav`、`ref.txt`、`report.md`） | docs/01_录音与预处理.md |
+| 2 分场景录参考 | 讲解、聊天、讲故事、中英夹杂、有劲的开场，每种 3 遍 | `ref/raw/`，每种一个 `ref/<场景>/` | docs/02_分场景参考.md |
 | ⏸ 停一 | 用一段没念过的稿子，每种参考各配一遍，让用户盲听选（`tools/audition/`） | `ref/audition/round1/picks.json` | tools/audition/README.md |
 | 3 克隆 | 一句一句生成，每句 4 遍 | `vo/takes/` | docs/03_克隆.md |
 | 4 挑句 | 先看念对，再看像不像，最后看和前后句协不协调 | `vo/lines/` | docs/04_挑句.md |
@@ -35,11 +34,19 @@ source_url: "https://github.com/syydaniel/kaikou"
 
 用户已经有稿子、只要配音，就从第 1 步做到第 6 步，第 5 步只查不大改。
 用户只要改稿子（不配音），就只做第 5 步，但要告诉他：稿子的毛病很多要配出来才听得见。
-用户明确说"不用停"时可以跳过停顿，但第 4 步的回听和第 6 步的响度检查一定要跑。
+用户明确说"不用停"时可以跳过停顿，但第 4 步的回听一定要跑，第 6 步的响度一定要量（没有现成脚本，ffmpeg 的命令在 docs/06）。
 
 ## 开工前
 
-1. 跑 `python tools/doctor.py`，看缺什么。三个克隆模型目前在苹果芯片的 Mac 上用 mlx-audio 实测过；别的平台按它给的替代办法走，并告诉用户。
+1. 第一次用先装环境，在这个 skill 的目录里跑（没有 uv 就先 `brew install uv`，没有 ffmpeg 就 `brew install ffmpeg`）：
+
+   ```bash
+   uv venv --python 3.12 .venv
+   uv pip install --python .venv/bin/python -r tools/requirements.txt
+   .venv/bin/python tools/doctor.py     # 看缺什么
+   ```
+
+   下面和 `docs/` 里写的 `python`，都是指这个 `.venv/bin/python`。三个克隆模型目前在苹果芯片的 Mac 上用 mlx-audio 实测过；别的平台按它给的替代办法走，并告诉用户。
 2. 问清楚（用户没说的才问）：旁白给什么片子用、大概多长、有没有现成的稿子、能不能录 20 分钟左右的参考。
 3. 录音用 `tools/recorder/`：浏览器打开，按提示一条一条录，页面会实时显示底噪和信噪比。
 
@@ -68,7 +75,7 @@ source_url: "https://github.com/syydaniel/kaikou"
 - 句子中间不要插静音，插进去就是卡顿。
 
 **挑句**
-- 顺序：念对（语音识别转回文字比对）→ 像不像（声纹相似度，用和克隆模型无关的声纹模型，拿没进参考的真录音对照）→ 和前后句的音高协调。
+- 顺序：念对（语音识别转回文字，按拼音比对）→ 像不像（声纹相似度，用和克隆模型无关的声纹模型，拿没进参考的真录音对照）→ 和前后句的音高协调。后两样要自己量，仓库里没有现成脚本，见 docs/04。
 - 相似度有天花板（克隆和真人都在 0.98 到 0.99），剩下的差别靠盲听。多音字识别模型听不出来，要人听。
 
 **改文案**
@@ -95,9 +102,3 @@ source_url: "https://github.com/syydaniel/kaikou"
 | `tools/pace.py`、`tools/tempo.py`、`tools/timeline.py` | 停顿规整、变速不变调、逐字时间 | 《卡字》 |
 | `tools/fx.py` | 人声音效预设 | 开口新写 |
 | `tools/doctor.py` | 环境检查 | 《卡字》 |
-
-
----
-
-> 来源：https://github.com/syydaniel/kaikou（原始路径：kaikou）
-> 作者：syydaniel · 许可：MIT · 配套文件已完整搬运至本目录。

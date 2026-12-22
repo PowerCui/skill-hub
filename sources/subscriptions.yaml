@@ -9,7 +9,7 @@
 #   dropped   已放弃（记下放弃原因，避免重复踩坑）
 
 version: 1
-updated: "2026-11-29"
+updated: "2026-12-23"
 
 sources:
   - name: anthropics/skills
@@ -179,13 +179,13 @@ sources:
     url: https://github.com/tt-a1i/archify
     type: github-repo
     status: picked
-    note: Archify 会画图的 Agent Skill（MIT），收编 archify、archify-pr 及内部维护技能 archify-review、archify-tuning、simplify-codebase、test-value；主技能 600 文件（modules/ renderers/ examples/ 等）完整搬运
+    note: Archify 会画图的 Agent Skill（MIT，v3.4.0），收编 archify、archify-pr 及内部维护技能 archify-review、archify-tuning、simplify-codebase、test-value；主技能 789 文件（modules/ renderers/ bin/ examples/ 等）完整搬运
 
   - name: 阿祖不看 TVC（thePlannerIvan）
     url: https://b23.tv/kdXiIEE
     type: website
     status: picked
-    note: B 站视频《Skill 更好用的秘诀：设计一个好的交互》分享的三个交互式工作台技能，作者阿祖不看 TVC，仓库 github.com/thePlannerIvan。三者均为 AGPL-3.0-only，各自目录内保留 LICENSE / NOTICE / TRADEMARK 原样。配套 references/ scripts/ assets/ evals/ 完整搬运。公共模组 planners-review-core、planners-source-index、planners-fact-check、planners-report-kit 独立发布，运行时由技能适配器按需自动安装，不随本仓库分发
+    note: B 站视频《Skill 更好用的秘诀：设计一个好的交互》分享的三个交互式工作台技能，作者阿祖不看 TVC，仓库 github.com/thePlannerIvan（planners-ppt-hell 上游已更名为 planners-board）。三者均为 AGPL-3.0-only，各自目录内保留 LICENSE / NOTICE / TRADEMARK 原样。配套 references/ scripts/ assets/ evals/ 完整搬运。公共模组 planners-review-core、planners-source-index、planners-fact-check、planners-report-kit 独立发布，运行时由技能适配器按需自动安装，不随本仓库分发
     picked:
       - editor
       - video-craft
@@ -195,6 +195,6 @@ sources:
     url: https://github.com/Tommhy0/ba-frontend-style
     type: github-repo
     status: picked
-    note: BA 前端风格（蔚蓝档案 Blue Archive 皮肤包，MIT，v3.3.3）。把现有网页/桌面程序/游戏工具前端改成 BA 风格：藏青天蓝配色、分层斜面、几何底纹、圆体标题、点击光效与转场动效。主技能 112 文件完整搬运，含 references/ 15 篇设计文档、assets/ 主题 CSS+Compositor 动效脚本、examples/ 多个自检页面（demo / motion-lab / variants-lab / fx-lab / word-ladder）。vendor/ba-click-fx 为第三方点击引擎，随目录保留 LICENSE 与 THIRD_PARTY_NOTICES.md；assets/brand-logo 保留 bluearchive-logo 的 LICENSE.txt。公开净版不含原作纹理、图集与字体副本
+    note: BA 前端风格（蔚蓝档案 Blue Archive 皮肤包，MIT，v3.4.0）。把现有网页/桌面程序/游戏工具前端改成 BA 风格：藏青天蓝配色、分层斜面、几何底纹、圆体标题、点击光效与转场动效。主技能 194 文件完整搬运，含 references/ 15 篇设计文档、assets/ 主题 CSS+Compositor 动效脚本、examples/ 多个自检页面（demo / motion-lab / variants-lab / fx-lab / word-ladder）。vendor/ba-click-fx 为第三方点击引擎，随目录保留 LICENSE 与 THIRD_PARTY_NOTICES.md；assets/brand-logo 保留 bluearchive-logo 的 LICENSE.txt。公开净版不含原作纹理、图集与字体副本
     picked:
       - ba-frontend-style

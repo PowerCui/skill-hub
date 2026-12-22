@@ -1,46 +1,44 @@
-# 画面体检、活舞台契约与渲染规范（`visual-checks.md`）
+# 画面体检、实时预览契约与渲染规范（`visual-checks.md`）
 
-> 什么时候读：构建工程态审阅前（活舞台自检）、运行 `helpers/check_visual.py`、执行 Remotion 四道门禁，或兼容处理历史 HyperFrames 工程与透明叠加层编码时读本页。Remotion 详情见 [remotion-engine.md](remotion-engine.md)，命令列表见 [tools.md](tools.md)。
+> 什么时候读：构建工程态审阅前（实时预览自检）、运行 `helpers/check_visual.py` 或执行 Remotion 四道门禁时读本页。Remotion 详情见 [remotion-engine.md](remotion-engine.md)，命令列表见 [tools.md](tools.md)。
 
-## 1. 统一画面体检与 Remotion 四道门禁
+## 1. 薄内核确定性画面体检与多模态`视觉自检（Visual QA）`
 
-> 日常自检与问题定位遵循「环境与静态先过，运行态与静帧随后，局部失败修对应 owner，禁止拿一次静态绿灯代替全部核验」。画框与人物/字幕安全区几何统一由 `helpers/frame.py resolve` 解析。
+> 程序与多模态代理职责分界（见 ADR-0005）：程序层只守 100% 确定性的二元事实与数学不变量；构图留白、字号观感、安全区避让、画面质感与屏幕文案语境统一交由多模态代理看联系表完成`视觉自检（Visual QA）`。画框与人物/字幕安全区几何及 `bgColor` 统一由 `helpers/frame.py resolve` 从声明式预设解析。
 
-### Remotion 4 默认引擎门禁（`helpers/check_visual.py` + `helpers/_internal/remotion_gates.py`）
+### 统一确定性画面体检（`helpers/check_visual.py`）
 
-- **统一默认体检**：对 Remotion 工程运行 `helpers/check_visual.py "<project>"` 默认串联结构/活舞台检查、`typecheck`、`sync` 与视觉质量门禁（`--only quality` 覆盖字号、安全区与实机录屏边界）。
-- **四道确定性门禁细则**（`typecheck`、`sync`、`stills` 与交付成片核验）及 `helpers/remotion_runtime.py doctor` 外部运行壳规范唯一定义在 [remotion-engine.md](remotion-engine.md)「5. Remotion 四道确定性质量门禁」。
+运行 `helpers/check_visual.py "<project>"` 默认串联四项确定性检查（也支持 `--only {live-stage|typecheck|sync|quality|stills}`）：
 
-### 通用画质、安全区与历史兼容检查（`helpers/check_visual.py`）
+- **`live-stage`（`check_live_stage.py`）**：核查 `Root.tsx`、`index.ts`、项目内零 `node_modules` 与`共享 Remotion 运行环境`就绪度；
+- **`typecheck` & `sync`（`remotion_gates.py`）**：`tsc --noEmit` 零容差类型编译与 `storyboard.json` 0 帧对账（细则唯一定义在 [remotion-engine.md](remotion-engine.md)「5. Remotion 四道确定性质量门禁」）；
+- **`quality`（`check_visual_quality.py`）—— 仅守确定性二元事实**：
+  - **外链字体实存与字形全覆盖**：拦截缺失字体文件（`Q5_FONT_MISSING_FILE`）、未注册自定义字体（`Q5_UNREGISTERED_FONT`）以及 **`Q_FONT_GLYPH_COVERAGE`**——静态扫描动效源码全部非 ASCII 文本字符（剔除注释），解析声明字体文件的 `cmap` 表，任一源码字符不被已声明字体覆盖即列出缺失字符与字体路径并阻断，从根源拦截子集残缺字体导致的混字回退（全字集共享字体约定见 [intake-and-frames.md](intake-and-frames.md)）；
+  - **`screen-demo` / `demo-footage` 资产边界**：强查原录屏位于静态资产目录之外（`DEMO_IN_ASSETS`）、来源实存可读（`DEMO_SOURCE` / `DEMO_MISSING` / `DEMO_UNREADABLE`）、入出点不越界（`DEMO_RANGE`）、非全黑帧（`DEMO_BLACK_FRAME`）及声明式 `demo.box` 不侵入人物孔位或字幕安全区（`DEMO_SAFEZONE`）；
+  - **零误报边界**：对合法嵌套 SVG 变换、动效字号排版与正常中文剪辑/业务用词不作源码正则猜测或黑名单拦截。
 
-- **构建期画质与按档门禁**（`helpers/check_visual.py --only quality` / `_internal/check_visual_quality.py`）：按 `storyboard.json`（兼容旧 `visual-plan.json`）分段类型与 `frame.py` 几何真源核查：
-  - `logic-diagram` / `theory-board` / `model`：拦短边 1080 基准下 `<32px` 字号、连续静止 `>6–8s`、侵入人物位或字幕安全区（已正确累加祖先容器定位偏移，消除圆形及局部装饰图元安全区误报）、Canvas/SVG 标签越界裁切（标 `data-role="background"` 的装饰层除外）、无 `filterUnits="userSpaceOnUse"` 的横竖矢量滤镜线、未注册外部字体与跨章残留元素；
-  - `talk-only`：豁免字号与静止检查；
-  - `demo-footage` / `screen-demo`：豁免 `<32px` 界面小字与静止时长告警，改为强查原录屏在资源资产目录外存在、入出点未越界、无全黑帧且显示区不侵入人物位与字幕区。
-- **历史兼容检查**：针对仅含 `composition/index.html` 的冻结老工程，继续运行 `check_live_stage.py`（含 `<video>` `visibility: hidden` + `autoAlpha` 黑屏防坑）、`helpers/_internal/check_motion_targets.py`、`probe_env.py` + `check_render_env.py`。
-- **渲染后一致性/静止/屏幕文字/透明通道**：`helpers/_internal/check_render_fidelity.py`、`check_motion.py`、`check_screen_text.py`、`check_alpha.py`、`check_overlay.py`（纯混剪路线用 `helpers/_internal/check_montage.py`）。
+### 安全区联系表与多模态`视觉自检（Visual QA）`
 
-## 2. 活舞台契约（工程审阅能播的前提）
+- **构建期联系表（`stills`）**：`helpers/check_visual.py "<project>" --only stills`（以及 `deliver.py --render` 前置）在抽取动效中段 PNG 静帧后，自动拼接输出 **`edit/_engineering/stills/contact_sheet.jpg`**，并在每格叠画半透明人物孔位、字幕安全区、内缩主舞台参考线与镜头标识/时间码；
+- **交付验收联系表（`deliver`）**：`helpers/deliver.py` 在成片封装完成后，自动从最终交付画面均匀抽取 8 帧并叠画安全区参考线，输出 **`edit/_engineering/delivery_contact_sheet.jpg`**；
+- **多模态自检闭环**：代理直接读取 `contact_sheet.jpg` / `delivery_contact_sheet.jpg`，逐格核验遮挡、上下呼吸留白、字体视觉一致性、纯结构表达（G04）及所属风格约定（见 [style-spec.md](style-spec.md)），发现视觉缺陷直接改源重验。成片物理核验由 `verify_delivery.py` 负责。
 
-- **Remotion 4 `{kw: 1}` 活舞台桥（默认）**：协议与增量服务细则见 [remotion-engine.md](remotion-engine.md)「4. 零渲染 `{kw: 1}` 活舞台桥（Live Stage Bridge）」；`check_live_stage.py` 自动校验 `Root.tsx`、`index.ts`、项目内零 `node_modules` 与外部运行壳就绪度。
-- **历史 HyperFrames 活舞台五条硬契约（仅冻结兼容老工程）**：
-  1. **根元素**：`<div id="root" data-composition-id="main" data-start="0" data-width="<画框宽>" data-height="<画框高>" data-duration="..." data-fps="30">`（宽高取自 `helpers/frame.py resolve`）。
-  2. **时间轴注册名全等**：唯一暂停的 `HF.tl` 挂在 `window.__timelines[<id>]`，名字全等 `data-composition-id`。
-  3. **执行逻辑全在外部 `src/*.js`**：逻辑全部外移，`index.html` 末尾只留 `<script>window.__timelines = window.__timelines || {};</script>`（防 `srcdoc` 延迟块 0 秒黑屏，[gotchas-index.md](gotchas-index.md) #74）。
-  4. **兼容嵌入桥文件在场**：保留 `composition/assets/composition-embed-bridge.js`。
-  5. **媒体资产预算**：`build_review.py` 自动将超 `4.0 MB` 资产（合计上限 `12.0 MB`）转至 `review/proxies/` 代理。
+## 2. 实时预览契约（工程审阅能播的前提）
+
+- **Remotion 4 `实时预览桥`**：协议与增量服务细则见 [remotion-engine.md](remotion-engine.md)「4. 零渲染实时预览桥」；`check_live_stage.py` 自动校验 `Root.tsx`、`index.ts`、项目内零 `node_modules` 与`共享 Remotion 运行环境`就绪度；`remotion_stage.py` 使用单实例进程锁与 30 分钟空闲自动退出，复用已有活跃端口完成热重构时同步将最新 `sourceHash`、时长与总帧数原子写回工程状态文件。
+- **门禁自测（注入缺陷验证拦截）**：`check_review_template.py --prove` 通过注入缺陷验证 `cut-workbench-template.html` 与 `review-page-template.html` 的导出授权分离、控件完整性、三级同心圆角、五级字阶、零工程术语及双宿主暗色主题透传门禁都能真实拦截。
 
 ### 运行时播放判据：`check_review_playable.py`
 
 `review.py` 在构建后自动拉起宿主并调用 Playwright 实测四件事（退 1 则阻塞交付给作者）：
-1. 页面挂上播放通道（Remotion 活舞台 / 历史活舞台 / 合成成片 / 人物轨）并报通道；
-2. 实测时间轴真实时长 `> 0` 与已渲染元素（不轻信静态声明）；
+1. 页面挂上播放通道（Remotion 实时预览 / 合成成片 / 人物轨）并报通道；
+2. 实测时间轴真实时长 `> 0` 与已渲染元素；
 3. 能 seek 到 beat 起点拿到非空渲染画面；
 4. 两路核查有声且未静音（页面通道或舞台内音轨）。
 
-## 3. 合成事实契约（兼容历史与上游 `design_direction`）
+## 3. 合成事实契约（兼容上游 `design_direction`）
 
-当老项目或上游 `planners-ppt-hell` 随包写入 `design_direction.md` JSON 块 / `grouping.json` 单屏覆盖时，跨 Skill 共用三个字段名（优先级：`单屏 grouping.json > 整片 design_direction.md > 默认`）：
+当历史存量项目在 `design_direction.md` JSON 块 / `grouping.json` 写入单屏覆盖时，共用三个字段名（优先级：`单屏 grouping.json > 整片 design_direction.md > 默认`）：
 
 | 键 | 取值 | 默认 | 含义与落点 |
 |---|---|---|---|
@@ -48,28 +46,17 @@
 | `personWindow` | `{"x":int,"y":int,"w":int,"h":int}` | 无 | 页面坐标下的人物避让矩形 |
 | `captionSafe` | `{"x":int,"y":int,"w":int,"h":int}` | 无 | 页面坐标下的字幕安全区 |
 
-## 4. 交付态渲染规范与透明叠加层
+## 4. 交付态渲染规范与防黑帧守卫
 
-只有在**作者明确出片 + 过 `render_gate.py`** 后才执行交付编码：
-- **Remotion 4 默认渲染**：由 `deliver.py --render` 调用外部运行壳与四道门禁串联校验并输出高码率分段视频（先写本地 `/tmp` 再移入目标目录，规避云盘同步盘故障，[GOTCHAS.md](../GOTCHAS.md) #52）。
-- **历史 HyperFrames 兼容渲染**（仅存量老工程）：停掉 `hyperframes preview`、设 `HYPERFRAMES_FONT_CACHE_DIR="$PWD/.hf-fontcache"`、取 `check_render_env.py` 推荐低并发 `--workers 1`，交付后必跑 `check_render_fidelity.py`（结构相关 ≥0.93 且墨量不坍塌；详见 [gotchas-index.md](gotchas-index.md) #70 / #79）；禁用 `snapshot` 批抽帧。
-
-### 透明叠加层载体选择（Alpha Overlays）
-
-绝不用 H.264 `.mp4`（无 alpha），也不可轻信 `ffprobe pix_fmt`：
-
-| 消费方 | 推荐封装 | 关键注意点 |
-|---|---|---|
-| 剪辑软件（FCP / PR / DaVinci / 剪映） | **ProRes 4444 `.mov`**（`encode_transparent.py --codec prores`） | 真保透明 |
-| Apple 生态小体积 | **HEVC+alpha `.mov`**（`-c:v hevc_videotoolbox`） | `ffprobe` 误报 `yuv420p` 但实际保透明 |
-| 网页/审阅页浏览器实时叠加 | **WebM VP9+alpha**（`preview_layers.py` / `libvpx-vp9`） | 本机普通编码或 Safari 可能丢透明；审阅可用、交付成片前须合成为不透明 |
-
-- 渲染透明层 PNG 序列时交接前必跑 `helpers/_internal/check_alpha.py` 与 `check_overlay.py` 解出真 alpha 平面核查 span。
+只有在作者明确出片并通过 `render_gate.py`（见 [review-and-delivery.md](review-and-delivery.md)）后才执行交付编码：
+- **先写本地 `/tmp` 再原子移入云同步盘**：凡是耗时编码、关键帧抽取、转码或成片渲染，一律先写本地系统临时目录 `/tmp`，校验非空有效后再原子移入 OneDrive 等云同步目录（避免云盘同步超时产出 0 字节文件）；在云同步盘新建目录后立即复查可见性。
+- **编码器策略与按镜局部渲染缓存**：Remotion 4 由 `deliver.py --render` 调用`共享 Remotion 运行环境`与确定性门禁输出高码率分段视频——混剪分镜（实拍直切 + 原生动效）仅对 `remotion` 镜头区间执行按镜局部渲染并按内容指纹缓存复用，纯动效全片直出主组合；填充底色统一透传自 `frame.py resolve` 的 `bgColor`；工程预览默认启用 Apple Silicon 硬件编码（失败时自动降级软件编码），正式交付保持高画质软件编码。
+- **连续素材贯穿防黑帧**：对录屏、长镜头等连续素材，使用一条贯穿全片的媒体 clip，让上层不透明画面自然遮盖窗口，避免按步骤切分在 0.2–0.7s cue 间隙露出黑洞。交付由 `verify_delivery.py --max-black`（默认累计纯黑预算 2.0s）拦截异常黑段，并区分源素材本身暗场与本应有画面的黑洞。
 
 ## 5. 自绘逐帧视觉腿规范（代码直出帧管线）
 
 不走 Remotion / 网页渲染、改用代码逐帧绘图输出独立无声视觉腿（多腿同步）时：
 1. **帧数是硬合同**：每 `slot` 帧数 = `实测时长 × fps` 取整，求和精确等于参考腿总帧数；内容可改、帧数与槽内切点不可变。
 2. **一致参数 + `-c copy`**：所有 slot 锁定完全一致的 codec / profile / 分辨率 / `pix_fmt` / `fps` / `time_base` / 无音轨 / `+faststart`，最后按 concat demuxer `-c copy` 合并。
-3. **性能配方（百帧/秒级）**：低逻辑分辨率绘图 → 直接管道 `rawvideo rgb24` 喂给 ffmpeg `-vf scale=W:H:flags=neighbor`（禁写盘逐帧 PNG）；静态背景每镜缓存一次；每镜 ≤3–5 个活动元素；参数化复用角色/调色盘；重跑资产校对哈希。
+3. **性能配方（百帧/秒级）**：低逻辑分辨率绘图 → 直接管道 `rawvideo rgb24` 喂给 ffmpeg `-vf scale=W:H:flags=neighbor`（不落盘逐帧 PNG）；静态背景每镜缓存一次；每镜 ≤3–5 个活动元素；参数化复用角色/调色盘；重跑资产校对哈希。
 4. **安全区与返修**：事先程序化扫描字幕带的有色相像素占比；按**时间重叠最多**（非 cue 起点）往每屏绑定字幕防 `0.03s` 舍入边界错位；支持 `--qc t1,t2` 抽帧验证；返修复用原 slot 子代理，最后人眼核查首中尾关键帧。

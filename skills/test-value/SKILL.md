@@ -1,6 +1,8 @@
 ---
 name: test-value
-description: 测试价值审计：改善慢、不稳定、冗余或脆弱测试的反馈成本，并辅助实现期挑选该写哪些测试。
+description: Improve test value and feedback cost when auditing slow, flaky, redundant or brittle tests; choosing tests during implementation; or reviewing test changes before a commit or PR. Keep ordinary implementation and pre-commit use scoped to the affected behavior, not a repository-wide audit.
+metadata:
+  internal: true
 category: dev
 tags: [testing, flaky-tests, audit, feedback-cost]
 version: 0.1.0
@@ -8,7 +10,6 @@ author: tt-a1i
 license: MIT
 source_url: "https://github.com/tt-a1i/archify/tree/main/.agents/skills/test-value"
 ---
-
 # Test Value
 
 Protect outcomes worth preserving at a cost proportionate to their risk. Test counts, coverage percentages and green runs are evidence, not substitutes for product judgment. When an AI writes both implementation and tests, check whether they share the same mistaken assumption.
@@ -71,7 +72,7 @@ Confirm that the intended tests actually executed, including filters, collection
 
 Reuse results whose revision identity, inputs, environment and coverage remain applicable, and disclose what was reused. Expand or repeat verification when a new change, failure or unresolved risk invalidates evidence. Narrow failures for diagnosis instead of repeatedly launching the complete suite.
 
-Claim speedups only from measurements. Distinguish case time, file time, a parallel pipeline's critical path and total compute. Attribute nested log timings correctly: a parent suite's duration is not its final child's duration. Control runtime, platform, inputs, cache state and competing work when comparing measurements.
+Claim speedups only from measurements. Distinguish case time, file time, a parallel pipeline's critical path and total compute, and subtract fixed runner startup, setup and artifact-transfer overhead before projecting CI gains from local shard times. Split tail-dominating monolithic files before adding more shards. Attribute nested log timings correctly: a parent suite's duration is not its final child's duration. Control runtime, platform, inputs, cache state and competing work when comparing measurements, and verify that sharded CI changes do not regress the unsharded local command.
 
 ## Learn from use
 
@@ -94,9 +95,3 @@ Whenever you update the skill, tell the user in the final response: link the cha
 Briefly report the protected behavior, test changes and rationale, executed or reused evidence, skips and intentional coverage tradeoffs. Report timing changes only with comparable measurements. Ordinary development does not need an additional governance report, scoring system or CI policy.
 
 For audits, account for investigated candidates as changed, retained or awaiting evidence. A round can end when its high-value candidates are addressed and remaining candidates lack evidence or cost more than they save. The objective is neither endless deletion nor growing process. Keep focused, complete-suite, visual, platform and release acceptance claims distinct.
-
-
----
-
-> 来源：https://github.com/tt-a1i/archify/tree/main/.agents/skills/test-value（原始路径：archify/.agents/skills/test-value）
-> 作者：tt-a1i · 许可：MIT · 配套文件已完整搬运至本目录。
