@@ -1,9 +1,9 @@
 ---
 name: awesome-code-animation
-description: 代码动画画风图鉴：按 17+ 种画风索引 485 个用代码做动画/做 MV 的开源项目，附画风、语言、活跃度等结构化数据与检索脚本。
+description: 代码动画画风图鉴：按 17+ 种画风索引 568 个用代码做动画/做 MV 的开源项目，附画风、语言、活跃度等结构化数据与检索脚本。
 category: research
 tags: [awesome-list, animation, index, creative-coding]
-version: 1.0.0
+version: 1.1.0
 author: syydaniel
 license: MIT
 source_url: "https://github.com/syydaniel/awesome-code-animation"
@@ -13,7 +13,7 @@ source_url: "https://github.com/syydaniel/awesome-code-animation"
 
 用代码做动画、做 MV 的开源项目合集，按**画风**索引。遇到「想要某种画风的动画，该用什么工具做」「有没有能做 XX 效果的开源项目」「某个仓库能不能替换成别的」这类问题时，先查本图鉴，不要凭记忆列项目。
 
-当前收录：485 个项目、17 种主流画风 + 小众画风区 21 种、活跃项目 362 个；数据更新于 2026-11-23。
+当前收录：568 个项目、17 种主流画风 + 小众画风区 21 种、活跃项目 496 个（近一年内有推送）；数据更新于 2026-12-21。
 
 ## 数据在哪（素材不随技能存放，按需从原仓库取）
 
@@ -25,7 +25,7 @@ source_url: "https://github.com/syydaniel/awesome-code-animation"
 
 | 原仓库路径 | 内容 |
 | --- | --- |
-| `data/projects.json` | 485 个项目，字段：`repo` / `name` / `tags`（画风 key 数组）/ `lang` / `use`（用途） / `desc` / `license` / `stars` / `pushed_at` / `archived` / `gh_desc` / `added` |
+| `data/projects.json` | 568 个项目，字段：`repo` / `name` / `tags`（画风 key 数组）/ `lang` / `use`（用途） / `desc` / `license` / `stars` / `pushed_at` / `archived` / `gh_desc` / `added` |
 | `data/styles.json` | 38 条画风定义：`key` / `name`（中文名） / `en` / `color` / `look`（画面特征描述） |
 | `data/featured.json` | 每种画风 3–5 个精品项目（`styles.<key>` → repo 列表，第一个最推荐） |
 | `data/picks.json` | 8 组「按目的先挑」：`goal` + `projects` |

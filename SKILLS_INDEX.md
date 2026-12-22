@@ -132,7 +132,7 @@
 | [theme-factory](skills/theme-factory/SKILL.md) | 给 artifact（幻灯片、文档、网页）套用主题样式。 | 内容创作 | theme、styling、artifacts | 1.0.0 | 2026-11-29 |
 | [video-craft](skills/video-craft/SKILL.md) | 视频剪辑与工程制作：词级粗剪与语义字幕、定稿未录音做制作预演、外部音频建时间轴、叠加实拍/Remotion 动效/录屏与双轨声景、审阅返修及确认后导出成片。 | 内容创作 | video、editing、subtitle、motion、remotion、voiceover | 3.2.0 | 2026-12-23 |
 | [wireframe-portal-title](skills/wireframe-portal-title/SKILL.md) | 线框传送门炸开、标题穿出的片头动效。 | 内容创作 | hyperframes、motion、title | 1.0.0 | 2026-11-29 |
-| [awesome-code-animation](skills/awesome-code-animation/SKILL.md) | 代码动画画风图鉴：按 17+ 种画风索引 485 个用代码做动画/做 MV 的开源项目，附画风、语言、活跃度等结构化数据与检索脚本。 | 研究调研 | awesome-list、animation、index、creative-coding | 1.0.0 | 2026-11-29 |
+| [awesome-code-animation](skills/awesome-code-animation/SKILL.md) | 代码动画画风图鉴：按 17+ 种画风索引 568 个用代码做动画/做 MV 的开源项目，附画风、语言、活跃度等结构化数据与检索脚本。 | 研究调研 | awesome-list、animation、index、creative-coding | 1.1.0 | 2026-12-23 |
 | [company-research](skills/company-research/SKILL.md) | 用 Exa 做公司与市场调研：竞品、融资、市场规模与趋势。 | 研究调研 | research、company、market | 1.0.0 | 2026-11-29 |
 | [elon-musk-perspective](skills/elon-musk-perspective/SKILL.md) | 用马斯克的思维框架审视问题：第一性原理拆成本、质疑行业默认假设、评估物理可行性。 | 研究调研 | thinking、first-principles、framework | 1.0.0 | 2026-11-29 |
 | [exa-contents](skills/exa-contents/SKILL.md) | 直接用 cURL / 原生 HTTP 调用 Exa Contents 提取网页正文内容。 | 研究调研 | exa、api、web | 1.0.0 | 2026-11-29 |
@@ -288,7 +288,7 @@
 
 ### 研究调研（`research`）
 
-- **awesome-code-animation**：代码动画画风图鉴：按 17+ 种画风索引 485 个用代码做动画/做 MV 的开源项目，附画风、语言、活跃度等结构化数据与检索脚本。 ｜ 标签：awesome-list、animation、index、creative-coding
+- **awesome-code-animation**：代码动画画风图鉴：按 17+ 种画风索引 568 个用代码做动画/做 MV 的开源项目，附画风、语言、活跃度等结构化数据与检索脚本。 ｜ 标签：awesome-list、animation、index、creative-coding
 - **company-research**：用 Exa 做公司与市场调研：竞品、融资、市场规模与趋势。 ｜ 标签：research、company、market
 - **elon-musk-perspective**：用马斯克的思维框架审视问题：第一性原理拆成本、质疑行业默认假设、评估物理可行性。 ｜ 标签：thinking、first-principles、framework
 - **exa-contents**：直接用 cURL / 原生 HTTP 调用 Exa Contents 提取网页正文内容。 ｜ 标签：exa、api、web
